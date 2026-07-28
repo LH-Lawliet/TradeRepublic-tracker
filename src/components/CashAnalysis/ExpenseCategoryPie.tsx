@@ -7,15 +7,15 @@ import {
     Legend,
 } from 'recharts';
 import type { CategoryPieSlice } from '../../logic/cash';
-import { formatEuroValue } from '../../logic/format';
 import { t } from '../../i18n/config';
-import { chartTheme, legendWrapperStyle, tooltipContentStyle, tooltipItemStyle } from '../../theme/cssVars';
+import { chartTheme, legendWrapperStyle } from '../../theme/cssVars';
 import {
     PIE_CASH_INNER_RADIUS,
     PIE_CASH_OUTER_RADIUS,
     PIE_PADDING_ANGLE,
 } from '../../theme/charts';
 import OutsidePieLabel from '../charts/OutsidePieLabel';
+import ExpenseCategoryPieTooltip from './ExpenseCategoryPieTooltip';
 
 interface Props {
     data: CategoryPieSlice[];
@@ -45,11 +45,7 @@ export default function ExpenseCategoryPie({ data }: Props) {
                                 <Cell key={`cell-${index}`} fill={entry.color} />
                             ))}
                         </Pie>
-                        <Tooltip
-                            contentStyle={tooltipContentStyle()}
-                            itemStyle={tooltipItemStyle()}
-                            formatter={(value: any) => formatEuroValue(value)}
-                        />
+                        <Tooltip content={<ExpenseCategoryPieTooltip />} />
                         <Legend wrapperStyle={legendWrapperStyle()} />
                     </PieChart>
                 </ResponsiveContainer>

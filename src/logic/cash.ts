@@ -209,6 +209,8 @@ export interface CategoryPieSlice {
     name: string;
     value: number;
     color: string;
+    /** Categories merged into this slice (used for Other tooltips). */
+    grouped?: CategoryPieSlice[];
 }
 
 /** Format data specifically for the lifelong Pie Chart; tiny slices merge into Other. */
@@ -243,12 +245,14 @@ export function buildCategoryPieData(
     if (loneMinor && loneMinor.name !== 'Other') {
         major.push(loneMinor);
     } else if (minor.length > 0) {
+        const grouped = [...minor].sort((a, b) => b.value - a.value);
         major.push({
             name: 'Other',
-            value: minor.reduce((sum, slice) => sum + slice.value, 0),
-            color: minor.find(slice => slice.name === 'Other')?.color
+            value: grouped.reduce((sum, slice) => sum + slice.value, 0),
+            color: grouped.find(slice => slice.name === 'Other')?.color
                 ?? CATEGORY_COLORS.Other
                 ?? CATEGORY_FALLBACK_COLOR,
+            grouped,
         });
     }
 
