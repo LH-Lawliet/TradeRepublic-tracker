@@ -73,6 +73,45 @@
     }
 }
 
+.pie-chart-section {
+    height: var(--chart-height-pie);
+
+    .pie-slice-label-text {
+        fill: var(--text-secondary);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+    }
+}
+
+.expense-pie-tooltip {
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+
+    .tooltip-label {
+        margin: var(--margin-tooltip-label);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .tooltip-entry {
+        display: flex;
+        align-items: center;
+        margin: var(--margin-tooltip-entry);
+    }
+
+    .tooltip-dot {
+        margin: var(--margin-tooltip-dot);
+    }
+
+    .tooltip-grouped {
+        margin-top: var(--spacing-sm);
+        padding-top: var(--spacing-sm);
+        border-top: var(--border-width) solid var(--border-color);
+        color: var(--text-secondary);
+    }
+}
+
 .cash-balance-section {
     min-height: var(--chart-height-income);
 }

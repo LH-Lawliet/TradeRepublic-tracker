@@ -13,7 +13,13 @@ export const CHART_MARGIN = { top: 30, right: 10, left: 0, bottom: 0 } as const;
 export const PIE_INNER_RADIUS = '45%';
 export const PIE_OUTER_INNER = '55%';
 export const PIE_OUTER_RADIUS = '75%';
-export const PIE_LABEL_MIN_PERCENT = 0.03;
+/** Hide slice labels below this share of the pie. */
+export const PIE_LABEL_MIN_PERCENT = 0.05;
+/** Cash pie: merge slices below this into "Other" when there are multiple. */
+export const PIE_GROUP_OTHER_PERCENT = 0.03;
+export const PIE_PADDING_ANGLE = 2;
+export const PIE_CASH_INNER_RADIUS = '35%';
+export const PIE_CASH_OUTER_RADIUS = '70%';
 export const PIE_OPACITY_BASE = 0.9;
 export const PIE_OPACITY_STEP = 0.15;
 export const PIE_OPACITY_MOD = 3;

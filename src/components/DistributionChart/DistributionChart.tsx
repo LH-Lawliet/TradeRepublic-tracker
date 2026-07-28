@@ -10,10 +10,10 @@ import {
     CHART_STROKE_WIDTH,
     CHART_STROKE_WIDTH_THICK,
     PIE_INNER_RADIUS,
-    PIE_LABEL_MIN_PERCENT,
     PIE_OUTER_INNER,
     PIE_OUTER_RADIUS,
 } from '../../theme/charts';
+import OutsidePieLabel from '../charts/OutsidePieLabel';
 import './DistributionChart.css';
 
 interface Props {
@@ -63,11 +63,7 @@ export default function DistributionChart({ positions }: Props) {
                             outerRadius={PIE_OUTER_RADIUS}
                             stroke="var(--bg-secondary)"
                             strokeWidth={CHART_STROKE_WIDTH}
-                            label={({ name, percent = 0 }: any) =>
-                                percent > PIE_LABEL_MIN_PERCENT
-                                    ? `${name} ${(percent * 100).toFixed(0)}%`
-                                    : ''
-                            }
+                            label={OutsidePieLabel}
                             labelLine={false}
                         >
                             {assetData.map((entry, index) => {

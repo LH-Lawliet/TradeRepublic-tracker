@@ -2,7 +2,8 @@ import type { Transaction } from './types';
 import { getFeeAmount, getNetAmount, getTaxAmount, isIncomeTransaction, normalizeTransactionType } from './finance';
 import { getCategoryFromMcc, getCategoryLogo } from './mcc';
 import { getTransactionDate } from './transactions';
-import { CASH_MOVEMENT_COLORS } from '../theme/categoryColors';
+import { CATEGORY_COLORS, CATEGORY_FALLBACK_COLOR, CASH_MOVEMENT_COLORS } from '../theme/categoryColors';
+import { PIE_GROUP_OTHER_PERCENT } from '../theme/charts';
 
 export interface ExpenseRecord {
     id: string;
@@ -208,17 +209,52 @@ export interface CategoryPieSlice {
     name: string;
     value: number;
     color: string;
+    /** Categories merged into this slice (used for Other tooltips). */
+    grouped?: CategoryPieSlice[];
 }
 
-/** Format data specifically for the lifelong Pie Chart. */
+/** Format data specifically for the lifelong Pie Chart; tiny slices merge into Other. */
 export function buildCategoryPieData(
     sortedCategories: string[],
     categoryTotals: Record<string, number>,
     getCategoryColor: (category: string) => string,
 ): CategoryPieSlice[] {
-    return sortedCategories.map(category => ({
-        name: category,
-        value: categoryTotals[category] || 0,
-        color: getCategoryColor(category),
-    })).filter(data => data.value > 0);
+    const slices = sortedCategories
+        .map(category => ({
+            name: category,
+            value: categoryTotals[category] || 0,
+            color: getCategoryColor(category),
+        }))
+        .filter(data => data.value > 0);
+
+    const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+    if (total <= 0) return [];
+
+    const major: CategoryPieSlice[] = [];
+    const minor: CategoryPieSlice[] = [];
+
+    for (const slice of slices) {
+        if (slice.name === 'Other' || slice.value / total < PIE_GROUP_OTHER_PERCENT) {
+            minor.push(slice);
+        } else {
+            major.push(slice);
+        }
+    }
+
+    const loneMinor = minor.length === 1 ? minor[0] : undefined;
+    if (loneMinor && loneMinor.name !== 'Other') {
+        major.push(loneMinor);
+    } else if (minor.length > 0) {
+        const grouped = [...minor].sort((a, b) => b.value - a.value);
+        major.push({
+            name: 'Other',
+            value: grouped.reduce((sum, slice) => sum + slice.value, 0),
+            color: grouped.find(slice => slice.name === 'Other')?.color
+                ?? CATEGORY_COLORS.Other
+                ?? CATEGORY_FALLBACK_COLOR,
+            grouped,
+        });
+    }
+
+    return major;
 }
