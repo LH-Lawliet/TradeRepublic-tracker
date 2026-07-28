@@ -1,5 +1,5 @@
-import type { Transaction } from "./types";
-import { getCategoryFromMcc, getCategoryLogo } from "./mcc";
+import type { Transaction } from './types';
+import { getCategoryFromMcc, getCategoryLogo } from './mcc';
 
 export interface ExpenseRecord {
     id: string;
@@ -61,4 +61,56 @@ export function processCashTransactions(transactions: Transaction[]) {
     const uniqueCategories = Array.from(new Set(expenses.map(e => e.category)));
 
     return { expenses, chartData, uniqueCategories };
+}
+
+/** Totals per category, sorted highest spend first. */
+export function sortCategoriesBySpend(
+    expenses: ExpenseRecord[],
+    uniqueCategories: string[],
+): { categoryTotals: Record<string, number>; sortedCategories: string[] } {
+    // Calculate total spent per category to determine sorting order
+    const categoryTotals = expenses.reduce((acc, exp) => {
+        acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+        return acc;
+    }, {} as Record<string, number>);
+
+    const sortedCategories = [...uniqueCategories].sort(
+        (a, b) => (categoryTotals[b] || 0) - (categoryTotals[a] || 0)
+    );
+
+    return { categoryTotals, sortedCategories };
+}
+
+/** Adds a monthTotal field used by the stacked bar top labels. */
+export function withMonthTotals(
+    chartData: MonthlyExpenseChartData[],
+    sortedCategories: string[],
+): MonthlyExpenseChartData[] {
+    // Calculate the total for each month to use for the top label
+    return chartData.map(monthData => {
+        const monthTotal = sortedCategories.reduce(
+            (sum, cat) => sum + (Number(monthData[cat]) || 0),
+            0
+        );
+        return { ...monthData, monthTotal };
+    });
+}
+
+export interface CategoryPieSlice {
+    name: string;
+    value: number;
+    color: string;
+}
+
+/** Format data specifically for the lifelong Pie Chart. */
+export function buildCategoryPieData(
+    sortedCategories: string[],
+    categoryTotals: Record<string, number>,
+    getCategoryColor: (category: string) => string,
+): CategoryPieSlice[] {
+    return sortedCategories.map(category => ({
+        name: category,
+        value: categoryTotals[category] || 0,
+        color: getCategoryColor(category),
+    })).filter(data => data.value > 0); // Exclude categories with 0 expense
 }

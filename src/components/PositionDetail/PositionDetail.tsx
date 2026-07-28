@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import type { Position, Transaction, ChartPoint, RoiRecord } from '../../logic/types';
 import { fetchYahooChart } from '../../logic/api';
 import { calculateAssetROI, generateFallbackChart } from '../../logic/finance';
+import { formatEuro } from '../../logic/format';
 import { t } from '../../i18n/config';
 import AssetChart from '../Chart/AssetChart';
+import RoiHistoryTable from './RoiHistoryTable';
 import './PositionDetail.css';
 
 interface Props {
@@ -24,7 +26,7 @@ export default function PositionDetail({ position, transactions, onBack }: Props
             // 1. Identify the oldest transaction date to set our chart boundary
             let earliestTransactionDate: string | undefined = undefined;
             if (transactions && transactions.length > 0) {
-                // Fixed TS Error with optional chaining and ensuring we use capital .Date
+                // Fixed TS Error with optional chaining on transactions[0]?.date
                 earliestTransactionDate = transactions.reduce((earliest, current) => {
                     return current.date < earliest ? current.date : earliest;
                 }, transactions[0]?.date as string);
@@ -55,7 +57,7 @@ export default function PositionDetail({ position, transactions, onBack }: Props
             <header className="detail-header">
                 <h2>{position.Name} ({position.Symbol})</h2>
                 <div className="stats">
-                    <span>{t('total_value')}: €{position.TotalValue.toFixed(2)}</span>
+                    <span>{t('total_value')}: {formatEuro(position.TotalValue)}</span>
                 </div>
             </header>
 
@@ -63,40 +65,7 @@ export default function PositionDetail({ position, transactions, onBack }: Props
                 {loading ? <p>{t('loading_chart')}</p> : <AssetChart data={chartData} trades={roiData} />}
             </div>
 
-            <div className="roi-section">
-                <h3>{t('trade_history')}</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>{t('date')}</th>
-                            <th>{t('type')}</th>
-                            <th>{t('amount')}</th>
-                            <th>{t('roi_abs')}</th>
-                            <th>{t('roi_ann')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {roiData.map((r, i) => {
-                            const isBuy = r.Type.toUpperCase() === 'BUY';
-                            return (
-                                <tr key={i}>
-                                    <td>{r.Date}</td>
-                                    <td>{r.Type}</td>
-                                    <td>€{r.Invested.toFixed(2)}</td>
-
-                                    {/* Only show ROI calculations for BUY transactions */}
-                                    <td className={isBuy ? (r.RoiAbs >= 0 ? 'pos' : 'neg') : 'neutral'}>
-                                        {isBuy ? `${(r.RoiAbs * 100).toFixed(2)}%` : '-'}
-                                    </td>
-                                    <td className={isBuy ? (r.RoiAnn >= 0 ? 'pos' : 'neg') : 'neutral'}>
-                                        {isBuy ? `${(r.RoiAnn * 100).toFixed(2)}%` : '-'}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
+            <RoiHistoryTable roiData={roiData} />
         </div>
     );
 }

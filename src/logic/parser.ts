@@ -1,5 +1,5 @@
-import Papa from "papaparse";
-import type { Transaction } from "./types";
+import Papa from 'papaparse';
+import type { Transaction } from './types';
 
 /**
  * Parses the uploaded CSV File object into strongly typed Transaction records.

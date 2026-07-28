@@ -1,4 +1,4 @@
-import type { Transaction, TransactionCategory, Position, RoiRecord, ChartPoint } from "./types";
+import type { Transaction, TransactionCategory, Position, RoiRecord, ChartPoint } from './types';
 
 export function categorizeTransaction(tx: Transaction): TransactionCategory {
     if (["CARD_TRANSACTION", "CARD_TRANSACTION_INTERNATIONAL"].includes(tx.type)) {
