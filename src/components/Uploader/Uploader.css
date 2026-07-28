@@ -2,21 +2,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 80vh;
+    height: var(--layout-uploader-height);
 }
 
 .upload-box {
-    border: 0.2vh dashed var(--border-color);
-    padding: var(--spacing-lg) 6vw;
+    border: var(--border-width-dashed) dashed var(--border-color);
+    padding: var(--spacing-lg) var(--padding-upload-x);
     border-radius: var(--border-radius);
     background-color: var(--bg-secondary);
     cursor: pointer;
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
     color: var(--accent-color);
-    transition: all 0.2s ease;
+    transition: all var(--transition-fast);
 
     &:hover {
         border-color: var(--accent-color);
-        background-color: rgba(59, 130, 246, 0.1);
+        background-color: var(--accent-color-alpha-10);
     }
 }

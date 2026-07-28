@@ -2,6 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import type { PortfolioChartPoint } from '../../logic/types';
 import { t } from '../../i18n/config';
+import { axisTickStyle, chartTheme } from '../../theme/cssVars';
+import { getChartColor } from '../../theme/chartPalette';
+import {
+    CHART_FILL_OPACITY,
+    CHART_FILL_OPACITY_STACKED,
+    CHART_MAX_POINTS,
+    CHART_MIN_TICK_GAP_WIDE,
+    CHART_STROKE_WIDTH,
+} from '../../theme/charts';
 
 interface Props {
     data: PortfolioChartPoint[];
@@ -12,25 +21,18 @@ interface Props {
     isMerged: boolean;
 }
 
-const COLORS = [
-    '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444',
-    '#ec4899', '#06b6d4', '#84cc16', '#f43f5e', '#6366f1'
-];
-
 function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged }: Props) {
     // State to track which specific Area is being hovered
     const [hoveredSymbol, setHoveredSymbol] = useState<string | null>(null);
 
     // 1. Dynamic Downsampling Logic
     const displayData = useMemo(() => {
-        const MAX_POINTS = 500;
-
-        if (data.length <= MAX_POINTS) {
+        if (data.length <= CHART_MAX_POINTS) {
             return data;
         }
 
-        // Calculate how many points to skip to keep the total under MAX_POINTS
-        const step = Math.ceil(data.length / MAX_POINTS);
+        // Calculate how many points to skip to keep the total under CHART_MAX_POINTS
+        const step = Math.ceil(data.length / CHART_MAX_POINTS);
 
         return data.filter((_, index, arr) =>
             // Always keep the first point, the last point, and every 'step' point
@@ -89,14 +91,14 @@ function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged 
             <AreaChart data={displayData} onMouseLeave={() => setHoveredSymbol(null)}>
                 <XAxis
                     dataKey="date"
-                    stroke="#94a3b8"
-                    tick={{ fill: '#94a3b8', fontSize: '0.8rem' }}
-                    minTickGap={40}
+                    stroke={chartTheme.axisStroke()}
+                    tick={axisTickStyle()}
+                    minTickGap={CHART_MIN_TICK_GAP_WIDE}
                 />
                 <YAxis
                     domain={domain}
-                    stroke="#94a3b8"
-                    tick={{ fill: '#94a3b8', fontSize: '0.8rem' }}
+                    stroke={chartTheme.axisStroke()}
+                    tick={axisTickStyle()}
                     tickFormatter={(val) => isAbsolute ? `€${val.toFixed(0)}` : `${val.toFixed(2)}%`}
                 />
                 <Tooltip content={renderCustomTooltip} />
@@ -106,15 +108,15 @@ function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged 
                         key="merged-total"
                         type="monotone"
                         dataKey={isAbsolute ? "absoluteValue" : "relativeReturn"}
-                        stroke={COLORS[0]}
-                        fill={COLORS[0]}
-                        fillOpacity={0.2}
-                        strokeWidth={2}
+                        stroke={getChartColor(0)}
+                        fill={getChartColor(0)}
+                        fillOpacity={CHART_FILL_OPACITY}
+                        strokeWidth={CHART_STROKE_WIDTH}
                         isAnimationActive={false}
                     />
                 ) : (
                     symbols.map((sym, index) => {
-                        const color = COLORS[index % COLORS.length];
+                        const color = getChartColor(index);
                         const dataKey = isAbsolute ? `${sym}_absolute` : `${sym}_relative`;
 
                         return (
@@ -125,8 +127,8 @@ function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged 
                                 stackId={isStacked ? "1" : undefined}
                                 stroke={color}
                                 fill={color}
-                                fillOpacity={isStacked ? 0.6 : 0.2}
-                                strokeWidth={2}
+                                fillOpacity={isStacked ? CHART_FILL_OPACITY_STACKED : CHART_FILL_OPACITY}
+                                strokeWidth={CHART_STROKE_WIDTH}
                                 isAnimationActive={false}
                                 onMouseEnter={() => setHoveredSymbol(sym)}
                             />

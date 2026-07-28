@@ -8,7 +8,7 @@
 .back-btn {
     align-self: flex-start;
     background: transparent;
-    border: 0.1vh solid var(--border-color);
+    border: var(--border-width) solid var(--border-color);
 
     &:hover {
         background: var(--bg-secondary);
@@ -19,7 +19,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 0.1vh solid var(--border-color);
+    border-bottom: var(--border-width) solid var(--border-color);
     padding-bottom: var(--spacing-sm);
 
     h2 {
@@ -33,7 +33,7 @@
 }
 
 .chart-section {
-    height: 40vh;
+    height: var(--chart-height-md);
     background: var(--bg-secondary);
     border-radius: var(--border-radius);
     padding: var(--spacing-md);

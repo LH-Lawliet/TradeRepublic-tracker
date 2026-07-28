@@ -2,12 +2,20 @@ import React, { useMemo } from 'react';
 import { ResponsiveContainer, PieChart, Pie, Tooltip, Cell } from 'recharts';
 import type { Position } from '../../logic/types';
 import { t } from '../../i18n/config';
+import { getChartColor } from '../../theme/chartPalette';
+import { tooltipContentStyle, tooltipItemStyle } from '../../theme/cssVars';
+import {
+    CHART_STROKE_WIDTH,
+    CHART_STROKE_WIDTH_THICK,
+    PIE_INNER_RADIUS,
+    PIE_LABEL_MIN_PERCENT,
+    PIE_OPACITY_BASE,
+    PIE_OPACITY_MOD,
+    PIE_OPACITY_STEP,
+    PIE_OUTER_INNER,
+    PIE_OUTER_RADIUS,
+} from '../../theme/charts';
 import './DistributionChart.css';
-
-const COLORS = [
-    '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444',
-    '#ec4899', '#06b6d4', '#84cc16', '#f43f5e', '#6366f1'
-];
 
 interface Props {
     positions: Position[];
@@ -83,12 +91,12 @@ export default function DistributionChart({ positions }: Props) {
                             nameKey="name"
                             cx="50%"
                             cy="50%"
-                            outerRadius="45%"
+                            outerRadius={PIE_INNER_RADIUS}
                             stroke="var(--bg-secondary)"
-                            strokeWidth={3}
+                            strokeWidth={CHART_STROKE_WIDTH_THICK}
                         >
                             {categoryData.map((entry, index) => (
-                                <Cell key={`cat-${index}`} fill={COLORS[entry.colorIndex % COLORS.length]} />
+                                <Cell key={`cat-${index}`} fill={getChartColor(entry.colorIndex)} />
                             ))}
                         </Pie>
 
@@ -99,24 +107,24 @@ export default function DistributionChart({ positions }: Props) {
                             nameKey="name"
                             cx="50%"
                             cy="50%"
-                            innerRadius="55%"
-                            outerRadius="75%"
+                            innerRadius={PIE_OUTER_INNER}
+                            outerRadius={PIE_OUTER_RADIUS}
                             stroke="var(--bg-secondary)"
-                            strokeWidth={2}
-                            label={({ name, percent = 0 }: any) => percent > 0.03 ? `${name} ${(percent * 100).toFixed(0)}%` : ''}
+                            strokeWidth={CHART_STROKE_WIDTH}
+                            label={({ name, percent = 0 }: any) => percent > PIE_LABEL_MIN_PERCENT ? `${name} ${(percent * 100).toFixed(0)}%` : ''}
                             labelLine={false}
                         >
                             {assetData.map((entry, index) => {
-                                const baseColor = COLORS[entry.colorIndex % COLORS.length];
+                                const baseColor = getChartColor(entry.colorIndex);
                                 // Varies opacity slightly so assets of the same category don't blend entirely
-                                const opacity = 0.9 - (index % 3) * 0.15;
+                                const opacity = PIE_OPACITY_BASE - (index % PIE_OPACITY_MOD) * PIE_OPACITY_STEP;
                                 return <Cell key={`ast-${index}`} fill={baseColor} fillOpacity={opacity} />;
                             })}
                         </Pie>
 
                         <Tooltip
-                            contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '0.5vw' }}
-                            itemStyle={{ color: '#f8fafc' }}
+                            contentStyle={tooltipContentStyle()}
+                            itemStyle={tooltipItemStyle()}
                             formatter={(value: any) => `€${Number(value || 0).toFixed(2)}`}
                         />
                     </PieChart>

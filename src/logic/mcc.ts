@@ -1,31 +1,8 @@
-// Fallback if the APIs fail
-const FALLBACK_CATEGORY = { label: "Other Expenses", color: "#cbd5e1" };
+import { CATEGORY_COLORS, CATEGORY_FALLBACK_COLOR } from '../theme/categoryColors';
+import { LOGO_SVG_FONT_SIZE, LOGO_SVG_RADIUS } from '../theme/charts';
 
-/**
- * A hand-picked, high-contrast color palette for our specific categories.
- * These colors are selected to look cohesive in Recharts while remaining distinct.
- */
-const CATEGORY_COLORS: Record<string, string> = {
-    "Groceries": "#10b981",          // Emerald Green
-    "Dining & Drinks": "#f97316",    // Vibrant Orange
-    "Gas & Fuel": "#475569",         // Slate Gray
-    "Taxis & Ride Shares": "#eab308",// Taxi Yellow
-    "Gambling & Betting": "#7f1d1d", // Dark Red (stands out as a warning color)
-    "Airlines": "#0ea5e9",           // Sky Blue
-    "Car Rental": "#14b8a6",         // Teal
-    "Hotels & Lodging": "#6366f1",   // Indigo
-    "Transportation": "#3b82f6",     // Royal Blue
-    "Utilities & Telecom": "#06b6d4",// Cyan
-    "Shopping & Retail": "#ec4899",  // Pink
-    "Financial Services": "#84cc16", // Lime Green
-    "Personal Care": "#f43f5e",      // Rose
-    "Entertainment": "#a855f7",      // Purple
-    "Medical & Health": "#ef4444",   // Red
-    "Education": "#d97706",          // Amber
-    "Memberships & Orgs": "#1e3a8a", // Navy Blue
-    "Government": "#8b5cf6",         // Violet
-    "Other": "#cbd5e1"               // Light Gray
-};
+// Fallback if the APIs fail
+const FALLBACK_CATEGORY = { label: "Other Expenses", color: CATEGORY_FALLBACK_COLOR };
 
 const CATEGORY_EMOJIS: Record<string, string> = {
     "Groceries": "🛒",
@@ -108,8 +85,8 @@ export function getCategoryLogo(categoryName: string): string {
     // Create a simple, clean SVG with a colored background and centered emoji
     const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-            <rect width="100" height="100" fill="${bgColor}" rx="20" />
-            <text x="50%" y="54%" font-size="50" text-anchor="middle" dominant-baseline="middle">
+            <rect width="100" height="100" fill="${bgColor}" rx="${LOGO_SVG_RADIUS}" />
+            <text x="50%" y="54%" font-size="${LOGO_SVG_FONT_SIZE}" text-anchor="middle" dominant-baseline="middle">
                 ${emoji}
             </text>
         </svg>
