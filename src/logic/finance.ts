@@ -1,5 +1,10 @@
 import type { Transaction, TransactionCategory, Position, RoiRecord, ChartPoint } from './types';
 
+/** Stable React key for positions that may share the same ISIN and name across accounts. */
+export function getPositionKey(position: Position): string {
+    return `${position.Symbol}|${position.Name}|${position.Account}`;
+}
+
 export function normalizeTransactionType(type: string | null | undefined): string {
     return String(type || "")
         .trim()
@@ -124,16 +129,11 @@ export function calculatePositions(transactions: Transaction[]): Position[] {
 
         if (tx.category === "CASH" || !tx.shares) continue;
 
-        const quantityDelta = getTradeQuantityDelta(tx);
-        if (quantityDelta === null) continue;
+        const qty = Number(tx.shares);
+        map[key].Quantity = Math.round((map[key].Quantity + qty) * 1000000) / 1000000;
 
-        map[key].Quantity = Math.round((map[key].Quantity + quantityDelta) * 1000000) / 1000000;
-        if (map[key].Quantity < 0.000001) {
-            map[key].Quantity = 0;
-        }
-
-        if (String(tx.type || "").toUpperCase().includes("BUY") && tx.price) {
-            map[key].PendingCash -= (Math.abs(quantityDelta) * Number(tx.price));
+        if (tx.type === "BUY" && tx.price) {
+            map[key].PendingCash -= (qty * Number(tx.price));
         }
 
         if (tx.price && Number(tx.price) > 0) {

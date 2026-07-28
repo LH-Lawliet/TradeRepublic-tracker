@@ -29,6 +29,7 @@ const PRICE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const priceCache = new Map<string, { price: number, timestamp: number }>();
 const tickerCache = new Map<string, string | null>();
 const chartCache = new Map<string, ChartPoint[]>();
+const chartInflight = new Map<string, Promise<ChartPoint[]>>();
 // --------------
 
 function shouldUseExternalMarketData(options?: MarketDataOptions) {
@@ -141,6 +142,27 @@ export async function fetchYahooChart(
         return chartCache.get(cacheKey)!;
     }
 
+    const inflight = chartInflight.get(cacheKey);
+    if (inflight) {
+        return inflight;
+    }
+
+    const request = fetchYahooChartUncached(symbol, startDateStr, options, cacheKey);
+    chartInflight.set(cacheKey, request);
+
+    try {
+        return await request;
+    } finally {
+        chartInflight.delete(cacheKey);
+    }
+}
+
+async function fetchYahooChartUncached(
+    symbol: string,
+    startDateStr: string | undefined,
+    options: MarketDataOptions | undefined,
+    cacheKey: string,
+): Promise<ChartPoint[]> {
     try {
         let baseTicker = symbol;
 

@@ -1,4 +1,5 @@
 import type { Position, Transaction } from '../../logic/types';
+import { getPositionKey } from '../../logic/finance';
 import DistributionChart from '../DistributionChart/DistributionChart';
 import { t } from '../../i18n/config';
 import PortfolioEvolutionSection from './PortfolioEvolutionSection';
@@ -55,7 +56,7 @@ export default function StockAnalysis({
             <div className="positions-grid">
                 {data.filteredAndSortedPositions.map(pos => (
                     <PositionCard
-                        key={pos.Symbol + pos.Name}
+                        key={getPositionKey(pos)}
                         position={pos}
                         yearlyRois={data.yearlyRois}
                         onSelect={onSelectPosition}

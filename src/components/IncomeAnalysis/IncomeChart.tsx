@@ -47,6 +47,7 @@ function IncomeChart({ data, showDividends, showInterest }: Props) {
                         stackId="income"
                         fill={chartTheme.positive()}
                         hide={!showDividends}
+                        isAnimationActive={false}
                     />
                     <Bar
                         dataKey="interest"
@@ -54,6 +55,7 @@ function IncomeChart({ data, showDividends, showInterest }: Props) {
                         stackId="income"
                         fill={chartTheme.info()}
                         hide={!showInterest}
+                        isAnimationActive={false}
                     />
                     <Line
                         dataKey="visibleTotal"

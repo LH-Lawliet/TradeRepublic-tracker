@@ -45,12 +45,13 @@ export function useAppState() {
 
     const handleAnalyze = async () => {
         const basePositions = calcPosSync(transactions);
-        setPositions(basePositions);
         setView('ANALYSIS');
 
         if (useExternalMarketData) {
             const enriched = await fetchLivePrices(basePositions, { useExternalMarketData });
             setPositions([...enriched]);
+        } else {
+            setPositions(basePositions);
         }
     };
 
@@ -68,13 +69,14 @@ export function useAppState() {
         }
 
         const basePositions = calcPosSync(transactions);
-        setPositions(basePositions);
         setSelectedPos(findMatchingPosition(basePositions, selectedPos));
 
         if (enabled) {
             const enriched = await fetchLivePrices(basePositions, { useExternalMarketData: true });
             setPositions([...enriched]);
             setSelectedPos(findMatchingPosition(enriched, selectedPos));
+        } else {
+            setPositions(basePositions);
         }
     };
 

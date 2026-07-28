@@ -59,7 +59,7 @@
     padding: var(--spacing-md);
     display: flex;
     flex-direction: column;
-    min-height: var(--chart-height-pie);
+    gap: var(--spacing-sm);
 
     h3 {
         margin: 0;
@@ -147,8 +147,8 @@
 
 .income-chart-wrapper {
     width: 100%;
-    flex: 1;
-    min-height: var(--chart-height-income);
+    height: var(--chart-height-income);
+    min-height: var(--chart-height-sm);
 }
 
 .income-empty {
