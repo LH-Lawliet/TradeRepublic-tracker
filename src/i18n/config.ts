@@ -76,6 +76,15 @@ export const labels = {
     merchant: "Merchant",
     category: "Category",
     lifelong_category_expenses: "Category Expenses",
+    monthly_expenses: "Monthly Expenses",
+    total_expense: "Total Expense",
+    total_incoming: "Total Incoming",
+    total_investment_income: "Investment Income",
+    total_investment_expense: "Investment Expense",
+    top_day_to_day_expenses: "Top Day-to-Day Expenses",
+    back_to_expenses: "Back to Expenses",
+    month_category_expenses: "Category Expenses",
+    sort_by: "Sort by",
 } as const;
 
 export type TranslationKey = keyof typeof labels;

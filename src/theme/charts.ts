@@ -20,6 +20,8 @@ export const PIE_GROUP_OTHER_PERCENT = 0.03;
 export const PIE_PADDING_ANGLE = 2;
 export const PIE_CASH_INNER_RADIUS = '35%';
 export const PIE_CASH_OUTER_RADIUS = '70%';
+/** Number of largest expenses shown on each month card. */
+export const MONTH_TOP_EXPENSES_COUNT = 3;
 export const PIE_OPACITY_BASE = 0.9;
 export const PIE_OPACITY_STEP = 0.15;
 export const PIE_OPACITY_MOD = 3;

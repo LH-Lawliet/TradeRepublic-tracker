@@ -19,12 +19,16 @@ import ExpenseCategoryPieTooltip from './ExpenseCategoryPieTooltip';
 
 interface Props {
     data: CategoryPieSlice[];
+    title?: string;
 }
 
-export default function ExpenseCategoryPie({ data }: Props) {
+export default function ExpenseCategoryPie({
+    data,
+    title = t('lifelong_category_expenses'),
+}: Props) {
     return (
         <div className="chart-section pie-chart-section">
-            <h3>{t('lifelong_category_expenses')}</h3>
+            <h3>{title}</h3>
             <div className="chart-wrapper">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
