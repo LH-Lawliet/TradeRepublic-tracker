@@ -1,4 +1,4 @@
-import type { Transaction, TransactionCategory, Position, RoiRecord, ChartPoint } from "./types";
+import type { Transaction, TransactionCategory, Position, RoiRecord, ChartPoint } from './types';
 
 export function normalizeTransactionType(type: string | null | undefined): string {
     return String(type || "")

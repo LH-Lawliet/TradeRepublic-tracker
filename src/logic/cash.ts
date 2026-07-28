@@ -1,6 +1,6 @@
-import type { Transaction } from "./types";
-import { getFeeAmount, getNetAmount, getTaxAmount, isIncomeTransaction, normalizeTransactionType } from "./finance";
-import { getCategoryFromMcc, getCategoryLogo } from "./mcc";
+import type { Transaction } from './types';
+import { getFeeAmount, getNetAmount, getTaxAmount, isIncomeTransaction, normalizeTransactionType } from './finance';
+import { getCategoryFromMcc, getCategoryLogo } from './mcc';
 
 export interface ExpenseRecord {
     id: string;
@@ -33,7 +33,7 @@ export interface CashBalancePoint {
 }
 
 function getTransactionDate(tx: Transaction): string {
-    return String(tx.date || tx.datetime || "").split("T")[0] || "";
+    return String(tx.date || tx.datetime || '').split('T')[0] || '';
 }
 
 function getSignedCashAmount(tx: Transaction): number {
@@ -57,31 +57,31 @@ function getSignedCashAmount(tx: Transaction): number {
 function isSecurityTransaction(tx: Transaction): boolean {
     const type = normalizeTransactionType(tx.type);
     return Boolean(tx.symbol && tx.shares) ||
-        type.includes("BUY") ||
-        type.includes("SELL") ||
-        type.includes("SPLIT") ||
-        type.includes("MERGER") ||
-        type.includes("FUSION") ||
-        type.includes("REDEMPTION") ||
-        type.includes("TILGUNG") ||
-        type.includes("MATURITY");
+        type.includes('BUY') ||
+        type.includes('SELL') ||
+        type.includes('SPLIT') ||
+        type.includes('MERGER') ||
+        type.includes('FUSION') ||
+        type.includes('REDEMPTION') ||
+        type.includes('TILGUNG') ||
+        type.includes('MATURITY');
 }
 
 function classifyCashMovement(tx: Transaction, amount: number): { category: string; color: string } {
     const type = normalizeTransactionType(tx.type);
 
     if (isIncomeTransaction(tx)) {
-        return { category: "Interest & Dividends", color: "#22c55e" };
+        return { category: 'Interest & Dividends', color: '#22c55e' };
     }
 
-    if (type.includes("TRANSFER") || type.includes("INBOUND") || type.includes("CUSTOMER") || type.includes("MANUAL_CASH")) {
+    if (type.includes('TRANSFER') || type.includes('INBOUND') || type.includes('CUSTOMER') || type.includes('MANUAL_CASH')) {
         return amount >= 0
-            ? { category: "Deposits", color: "#10b981" }
-            : { category: "Withdrawals", color: "#f97316" };
+            ? { category: 'Deposits', color: '#10b981' }
+            : { category: 'Withdrawals', color: '#f97316' };
     }
 
-    if (type.includes("FEE") || type.includes("TAX")) {
-        return { category: "Fees & Taxes", color: "#ef4444" };
+    if (type.includes('FEE') || type.includes('TAX')) {
+        return { category: 'Fees & Taxes', color: '#ef4444' };
     }
 
     if (tx.mcc_code) {
@@ -90,25 +90,24 @@ function classifyCashMovement(tx: Transaction, amount: number): { category: stri
     }
 
     return amount >= 0
-        ? { category: "Other Income", color: "#38bdf8" }
-        : { category: "Other Outflows", color: "#cbd5e1" };
+        ? { category: 'Other Income', color: '#38bdf8' }
+        : { category: 'Other Outflows', color: '#cbd5e1' };
 }
 
 export function processCashTransactions(transactions: Transaction[]) {
     const expenseTxs = transactions.filter(t =>
-        t.category === "CASH" &&
-        ["CARD_TRANSACTION", "CARD_TRANSACTION_INTERNATIONAL", "TRANSFER_DIRECT_DEBIT_INBOUND"].includes(t.type) &&
+        t.category === 'CASH' &&
+        ['CARD_TRANSACTION', 'CARD_TRANSACTION_INTERNATIONAL', 'TRANSFER_DIRECT_DEBIT_INBOUND'].includes(t.type) &&
         t.amount !== null && t.amount < 0
     );
 
     const expenses: ExpenseRecord[] = expenseTxs.map((t, index) => {
-        const merchantName = t.name || "Unknown";
+        const merchantName = t.name || 'Unknown';
 
         const catInfo = getCategoryFromMcc(t.mcc_code);
         const logoUrl = getCategoryLogo(catInfo.label);
 
         return {
-            // Generate a fallback ID using datetime and name since transaction_id doesn't exist
             id: `${getTransactionDate(t)}-${merchantName.replace(/\s+/g, '-')}-${index}`,
             date: getTransactionDate(t),
             merchant: merchantName,
@@ -119,10 +118,8 @@ export function processCashTransactions(transactions: Transaction[]) {
         };
     });
 
-    // Sort chronologically (newest first)
     expenses.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-    // Group by Month for the Chart
     const monthlyMap: Record<string, MonthlyExpenseChartData> = {};
 
     expenses.forEach(exp => {
@@ -166,7 +163,7 @@ export function processCashTransactions(transactions: Transaction[]) {
             return {
                 id: `${entry.date}-${entry.index}`,
                 date: entry.date,
-                label: entry.tx.name || entry.tx.type || "Cash movement",
+                label: entry.tx.name || entry.tx.type || 'Cash movement',
                 category: movement.category,
                 amount: entry.amount,
                 color: movement.color
@@ -177,4 +174,54 @@ export function processCashTransactions(transactions: Transaction[]) {
     const currentCashBalance = cashBalanceData[cashBalanceData.length - 1]?.balance ?? 0;
 
     return { expenses, chartData, uniqueCategories, cashMovements, cashBalanceData, currentCashBalance };
+}
+
+/** Totals per category, sorted highest spend first. */
+export function sortCategoriesBySpend(
+    expenses: ExpenseRecord[],
+    uniqueCategories: string[],
+): { categoryTotals: Record<string, number>; sortedCategories: string[] } {
+    const categoryTotals = expenses.reduce((acc, exp) => {
+        acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+        return acc;
+    }, {} as Record<string, number>);
+
+    const sortedCategories = [...uniqueCategories].sort(
+        (a, b) => (categoryTotals[b] || 0) - (categoryTotals[a] || 0)
+    );
+
+    return { categoryTotals, sortedCategories };
+}
+
+/** Adds a monthTotal field used by the stacked bar top labels. */
+export function withMonthTotals(
+    chartData: MonthlyExpenseChartData[],
+    sortedCategories: string[],
+): MonthlyExpenseChartData[] {
+    return chartData.map(monthData => {
+        const monthTotal = sortedCategories.reduce(
+            (sum, cat) => sum + (Number(monthData[cat]) || 0),
+            0
+        );
+        return { ...monthData, monthTotal };
+    });
+}
+
+export interface CategoryPieSlice {
+    name: string;
+    value: number;
+    color: string;
+}
+
+/** Format data specifically for the lifelong Pie Chart. */
+export function buildCategoryPieData(
+    sortedCategories: string[],
+    categoryTotals: Record<string, number>,
+    getCategoryColor: (category: string) => string,
+): CategoryPieSlice[] {
+    return sortedCategories.map(category => ({
+        name: category,
+        value: categoryTotals[category] || 0,
+        color: getCategoryColor(category),
+    })).filter(data => data.value > 0);
 }

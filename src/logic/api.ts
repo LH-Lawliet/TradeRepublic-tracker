@@ -1,4 +1,4 @@
-import type { Position, ChartPoint } from "./types";
+import type { Position, ChartPoint } from './types';
 
 // Public CORS proxy required for browser-based external API fetches
 const CORS_PROXY = "https://corsproxy.io/?";

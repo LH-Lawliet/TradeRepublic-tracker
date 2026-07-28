@@ -1,4 +1,5 @@
 import type { Transaction } from '../../logic/types';
+import { formatEuro } from '../../logic/format';
 import { t } from '../../i18n/config';
 import './TransactionTable.css';
 
@@ -31,7 +32,7 @@ export default function TransactionTable({ transactions }: Props) {
                                 <td>{tx.date?.split('T')[0]}</td>
                                 <td>{tx.type}</td>
                                 <td>{tx.name || tx.symbol}</td>
-                                <td>€{tx.amount?.toFixed(2) || '0.00'}</td>
+                                <td>{formatEuro(tx.amount ?? 0)}</td>
                             </tr>
                         ))}
                     </tbody>
