@@ -8,7 +8,7 @@
 }
 
 .pie-wrapper {
-    height: 45vh;
+    height: var(--chart-height-pie);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -17,6 +17,6 @@
 /* Ensure pie labels match the dark mode theme */
 .recharts-pie-label-text {
     fill: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
 }

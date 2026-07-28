@@ -1,7 +1,7 @@
 .transaction-table-wrapper {
     display: flex;
     flex-direction: column;
-    height: 85vh;
+    height: var(--layout-table-height);
 
     h2 {
         margin: 0 0 var(--spacing-md) 0;

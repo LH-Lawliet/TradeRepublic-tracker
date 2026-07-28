@@ -1,5 +1,5 @@
 .app-container {
-    padding: var(--spacing-md) 4vw;
+    padding: var(--spacing-md) var(--padding-page-x);
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -10,18 +10,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn var(--transition-normal);
 
     .action-buttons {
         display: flex;
-        gap: 1vw;
+        gap: var(--gap-md);
     }
 
     .btn-secondary {
-        background-color: #8b5cf6;
+        background-color: var(--secondary-accent);
 
         &:hover {
-            background-color: #7c3aed;
+            background-color: var(--secondary-accent-hover);
         }
     }
 
@@ -46,7 +46,7 @@
     background-color: var(--bg-secondary) !important;
     border: none !important;
     border-radius: var(--border-radius) !important;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    box-shadow: var(--shadow-md);
 }
 
 .recharts-tooltip-item {
@@ -56,23 +56,23 @@
 /* Custom Tooltip Classes (Used in PortfolioChart) */
 .custom-tooltip {
     background-color: var(--bg-secondary);
-    padding: 10px;
+    padding: var(--padding-tooltip);
     border-radius: var(--border-radius);
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    box-shadow: var(--shadow-md);
 
     .tooltip-label {
-        margin: 0 0 5px 0;
+        margin: var(--margin-tooltip-label);
         color: var(--text-secondary);
-        font-size: 0.8rem;
+        font-size: var(--font-size-sm);
     }
 
     .tooltip-entry {
         color: var(--text-primary);
-        margin-bottom: 2px;
-        font-size: 0.9rem;
+        margin: var(--margin-tooltip-entry);
+        font-size: var(--font-size-base);
 
         .tooltip-dot {
-            margin-right: 8px;
+            margin: var(--margin-tooltip-dot);
         }
     }
 }

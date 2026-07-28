@@ -16,6 +16,13 @@ import {
 import type { Transaction } from '../../logic/types';
 import { processCashTransactions, type ExpenseRecord, type MonthlyExpenseChartData } from '../../logic/cash';
 import { t } from '../../i18n/config';
+import {
+    axisTickStyle,
+    chartTheme,
+    legendWrapperStyle,
+    withAlphaSuffix,
+} from '../../theme/cssVars';
+import { CHART_MARGIN } from '../../theme/charts';
 import './CashAnalysis.css';
 
 interface Props {
@@ -78,16 +85,16 @@ export default function CashAnalysis({ transactions }: Props) {
         return { ...monthData, monthTotal };
     });
 
+    // Find the color from the first expense that matches this category
+    const getCategoryColor = (category: string) =>
+        expenses.find(e => e.category === category)?.color || chartTheme.fallback();
+
     // Format data specifically for the lifelong Pie Chart
-    const pieData = sortedCategories.map(category => {
-        // Find the color from the first expense that matches this category
-        const color = expenses.find(e => e.category === category)?.color || "#8884d8";
-        return {
-            name: category,
-            value: categoryTotals[category],
-            color: color
-        };
-    }).filter(data => data.value! > 0); // Exclude categories with 0 expense
+    const pieData = sortedCategories.map(category => ({
+        name: category,
+        value: categoryTotals[category],
+        color: getCategoryColor(category),
+    })).filter(data => data.value! > 0); // Exclude categories with 0 expense
 
     return (
         <div className="cash-container">
@@ -101,47 +108,43 @@ export default function CashAnalysis({ transactions }: Props) {
             <div className="chart-section">
                 <h3>{t('monthly_spending')}</h3>
                 <div className="chart-wrapper">
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart
                             data={chartDataWithTotals}
-                            margin={{ top: 30, right: 10, left: 0, bottom: 0 }}
+                            margin={CHART_MARGIN}
                         >
                             <XAxis
                                 dataKey="month"
-                                stroke="#94a3b8"
-                                tick={{ fill: '#94a3b8', fontSize: '0.8rem' }}
+                                stroke={chartTheme.axisStroke()}
+                                tick={axisTickStyle()}
                             />
                             <YAxis
-                                stroke="#94a3b8"
-                                tick={{ fill: '#94a3b8', fontSize: '0.8rem' }}
+                                stroke={chartTheme.axisStroke()}
+                                tick={axisTickStyle()}
                                 tickFormatter={(val) => `€${val}`}
                             />
                             <Tooltip
                                 shared={false}
                                 formatter={(value: any) => `€${Number(value).toFixed(2)}`}
                             />
-                            <Legend wrapperStyle={{ fontSize: '0.8rem', color: '#94a3b8' }} />
+                            <Legend wrapperStyle={legendWrapperStyle()} />
 
                             {/* Render the stacked bars globally sorted */}
-                            {sortedCategories.map((category) => {
-                                const color = expenses.find(e => e.category === category)?.color || "#8884d8";
+                            {sortedCategories.map((category) => (
+                                <Bar
+                                    key={category}
+                                    dataKey={(row) => row[category] as number}
+                                    name={category}
+                                    stackId="a"
+                                    fill={getCategoryColor(category)}
+                                />
+                            ))}
 
-                                return (
-                                    <Bar
-                                        key={category}
-                                        dataKey={(row) => row[category] as number}
-                                        name={category}
-                                        stackId="a"
-                                        fill={color}
-                                    />
-                                );
-                            })}
-
-                            {/* Invisible Line that floats perfectly at the top of the stack to hold the labels */}
+                            {/* Invisible Line that floats at the top of the stack to hold the labels */}
                             <Line
                                 dataKey="monthTotal"
                                 type="monotone"
-                                stroke="transparent"
+                                stroke={chartTheme.transparent}
                                 dot={false}
                                 activeDot={false}
                                 legendType="none"
@@ -149,8 +152,8 @@ export default function CashAnalysis({ transactions }: Props) {
                                 <LabelList
                                     dataKey="monthTotal"
                                     position="top"
-                                    fill="#94a3b8"
-                                    fontSize="0.8rem"
+                                    fill={chartTheme.tickFill()}
+                                    fontSize={chartTheme.tickFontSize()}
                                     formatter={(val: any) => {
                                         const num = Number(val);
                                         return num > 0 ? `€${num.toFixed(2)}` : '';
@@ -165,13 +168,13 @@ export default function CashAnalysis({ transactions }: Props) {
             <div className="chart-section">
                 <h3>{t('lifelong_category_expenses')}</h3>
                 <div className="chart-wrapper">
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
                                 data={pieData}
                                 labelLine={true}
                                 label={({ name, percent }) => `${name} ${(percent! * 100).toFixed(0)}%`}
-                                fill="#8884d8"
+                                fill={chartTheme.fallback()}
                                 dataKey="value"
                             >
                                 {pieData.map((entry, index) => (
@@ -179,7 +182,7 @@ export default function CashAnalysis({ transactions }: Props) {
                                 ))}
                             </Pie>
                             <Tooltip formatter={(value: any) => `€${Number(value).toFixed(2)}`} />
-                            <Legend wrapperStyle={{ fontSize: '0.8rem', color: '#94a3b8' }} />
+                            <Legend wrapperStyle={legendWrapperStyle()} />
                         </PieChart>
                     </ResponsiveContainer>
                 </div>
@@ -223,7 +226,10 @@ export default function CashAnalysis({ transactions }: Props) {
                                     <td>
                                         <span
                                             className="category-badge"
-                                            style={{ backgroundColor: `${exp.color}33`, color: exp.color }}
+                                            style={{
+                                                backgroundColor: withAlphaSuffix(exp.color),
+                                                color: exp.color,
+                                            }}
                                         >
                                             {exp.category}
                                         </span>
