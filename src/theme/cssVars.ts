@@ -22,6 +22,8 @@ export const chartTheme = {
     accentLine: () => cssVar('--accent-color', '#3b82f6'),
     positive: () => cssVar('--positive-color', '#22c55e'),
     negative: () => cssVar('--negative-color', '#ef4444'),
+    info: () => cssVar('--info-color', '#38bdf8'),
+    warning: () => cssVar('--warning-color', '#f59e0b'),
     fallback: () => cssVar('--chart-fallback-color', '#8884d8'),
     borderRadius: () => cssVar('--border-radius', '0.5vw'),
     transparent: 'transparent',

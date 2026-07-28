@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn var(--transition-normal);
 }
 
 .income-header {
@@ -10,7 +10,7 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: var(--spacing-md);
-    border-bottom: 0.1vh solid var(--border-color);
+    border-bottom: var(--border-width) solid var(--border-color);
     padding-bottom: var(--spacing-sm);
 
     h2 {
@@ -20,28 +20,28 @@
 
 .income-summary {
     display: grid;
-    grid-template-columns: repeat(3, minmax(9rem, 1fr));
-    gap: 1vw;
-    width: min(54vw, 48rem);
+    grid-template-columns: repeat(3, minmax(var(--income-summary-min-col), 1fr));
+    gap: var(--gap-md);
+    width: min(var(--income-summary-width), var(--income-summary-max-width));
 }
 
 .income-metric {
     background: var(--bg-secondary);
-    border: 0.1vh solid var(--border-color);
+    border: var(--border-width) solid var(--border-color);
     border-radius: var(--border-radius);
-    padding: var(--spacing-sm) 1vw;
+    padding: var(--spacing-sm) var(--gap-md);
     display: flex;
     flex-direction: column;
-    gap: 0.4vh;
+    gap: var(--gap-xs);
 
     span {
         color: var(--text-secondary);
-        font-size: 0.8rem;
+        font-size: var(--font-size-sm);
     }
 
     strong {
         color: var(--text-primary);
-        font-size: 1rem;
+        font-size: var(--font-size-root);
     }
 
     &.dividend strong {
@@ -49,7 +49,7 @@
     }
 
     &.interest strong {
-        color: #38bdf8;
+        color: var(--info-color);
     }
 }
 
@@ -59,7 +59,7 @@
     padding: var(--spacing-md);
     display: flex;
     flex-direction: column;
-    min-height: 54vh;
+    min-height: var(--chart-height-pie);
 
     h3 {
         margin: 0;
@@ -79,7 +79,7 @@
     align-items: flex-end;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 0.8vw;
+    gap: var(--gap-md);
 }
 
 .income-series-controls {
@@ -90,28 +90,28 @@
 .income-control {
     display: flex;
     flex-direction: column;
-    gap: 0.4vh;
+    gap: var(--gap-xs);
     color: var(--text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
 
     select,
     input {
         background: var(--bg-primary);
-        border: 0.1vh solid var(--border-color);
+        border: var(--border-width) solid var(--border-color);
         border-radius: var(--border-radius);
         color: var(--text-primary);
-        padding: 0.5vh 0.8vw;
-        font-size: 0.85rem;
+        padding: var(--padding-toggle-y) var(--padding-toggle-x);
+        font-size: var(--font-size-md);
         min-height: 2rem;
     }
 }
 
 .series-toggle {
     background-color: transparent;
-    border: 0.1vh solid var(--border-color);
+    border: var(--border-width) solid var(--border-color);
     color: var(--text-secondary);
-    font-size: 0.85rem;
-    padding: 0.5vh 1vw;
+    font-size: var(--font-size-md);
+    padding: var(--padding-toggle-y) var(--gap-md);
 
     &.active {
         color: var(--text-primary);
@@ -123,8 +123,8 @@
     }
 
     &.interest.active {
-        background-color: #0284c7;
-        border-color: #0284c7;
+        background-color: var(--info-color-hover);
+        border-color: var(--info-color-hover);
     }
 
     &:hover {
@@ -134,11 +134,11 @@
 
 .range-reset {
     background-color: transparent;
-    border: 0.1vh solid var(--border-color);
+    border: var(--border-width) solid var(--border-color);
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--font-size-md);
     min-height: 2rem;
-    padding: 0.5vh 1vw;
+    padding: var(--padding-toggle-y) var(--gap-md);
 
     &:hover {
         background-color: var(--bg-primary);
@@ -148,7 +148,7 @@
 .income-chart-wrapper {
     width: 100%;
     flex: 1;
-    min-height: 42vh;
+    min-height: var(--chart-height-income);
 }
 
 .income-empty {
@@ -158,21 +158,21 @@
 
 .income-tooltip {
     background-color: var(--bg-secondary);
-    border: 0.1vh solid var(--border-color);
+    border: var(--border-width) solid var(--border-color);
     border-radius: var(--border-radius);
-    padding: var(--spacing-sm) 1vw;
-    box-shadow: 0 0.5vh 1.2vh rgb(0 0 0 / 0.2);
+    padding: var(--spacing-sm) var(--gap-md);
+    box-shadow: var(--shadow-md);
 
     .tooltip-label {
         color: var(--text-secondary);
-        font-size: 0.8rem;
+        font-size: var(--font-size-sm);
         margin-bottom: 0.6vh;
     }
 
     .tooltip-entry,
     .tooltip-total {
         color: var(--text-primary);
-        font-size: 0.9rem;
+        font-size: var(--font-size-base);
         white-space: nowrap;
     }
 
@@ -181,14 +181,14 @@
     }
 
     .tooltip-dot {
-        margin-right: 0.5vw;
+        margin-right: var(--gap-sm);
     }
 
     .tooltip-total {
-        border-top: 0.1vh solid var(--border-color);
+        border-top: var(--border-width) solid var(--border-color);
         margin-top: 0.6vh;
         padding-top: 0.6vh;
-        font-weight: 700;
+        font-weight: var(--font-weight-semibold);
     }
 }
 

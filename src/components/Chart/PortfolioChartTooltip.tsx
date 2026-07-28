@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { t } from '../../i18n/config';
 import { formatEuro, formatPercentPoints } from '../../logic/format';
 
@@ -18,7 +19,7 @@ interface Props {
     symbolNames: Record<string, string>;
 }
 
-export default function PortfolioChartTooltip({
+function PortfolioChartTooltip({
     active,
     payload,
     label,
@@ -62,3 +63,5 @@ export default function PortfolioChartTooltip({
         </div>
     );
 }
+
+export default memo(PortfolioChartTooltip);

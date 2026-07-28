@@ -74,7 +74,7 @@
 }
 
 .cash-balance-section {
-    min-height: 42vh;
+    min-height: var(--chart-height-income);
 }
 
 .cash-empty {

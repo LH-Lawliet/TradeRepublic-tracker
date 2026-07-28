@@ -1,10 +1,10 @@
 import type { Position, Transaction } from '../../logic/types';
-import { formatEuro, formatPercent, signedClass } from '../../logic/format';
 import DistributionChart from '../DistributionChart/DistributionChart';
 import { t } from '../../i18n/config';
 import PortfolioEvolutionSection from './PortfolioEvolutionSection';
 import YearlyRoiSection from './YearlyRoiSection';
 import PositionCard from './PositionCard';
+import AnalysisHeader from './AnalysisHeader';
 import { useStockAnalysisData } from './useStockAnalysisData';
 import './StockAnalysis.css';
 
@@ -23,85 +23,41 @@ export default function StockAnalysis({
     useExternalMarketData,
     onBack,
 }: Props) {
-    const {
-        filter,
-        setFilter,
-        sortOrder,
-        setSortOrder,
-        chartMode,
-        setChartMode,
-        isMerged,
-        setIsMerged,
-        isStacked,
-        setIsStacked,
-        chartData,
-        yearlyRois,
-        xirr,
-        cashBalance,
-        isChartLoading,
-        categories,
-        filteredAndSortedPositions,
-        totalValue,
-        activeSymbols,
-        symbolNames,
-    } = useStockAnalysisData(positions, transactions, useExternalMarketData);
+    const data = useStockAnalysisData(positions, transactions, useExternalMarketData);
 
     return (
         <div className="analysis-container">
             <button className="back-btn" onClick={onBack}>&larr; {t('back_to_transactions')}</button>
-            <header className="analysis-header">
-                <div className="analysis-title">
-                    <h2>{t('total_portfolio')}: {formatEuro(totalValue)}</h2>
-                    {cashBalance !== null && (
-                        <span className={`cash-balance ${signedClass(cashBalance)}`}>
-                            {t('cash_balance')}: {formatEuro(cashBalance)}
-                        </span>
-                    )}
-                    {xirr !== null && (
-                        <span className={`xirr ${signedClass(xirr)}`}>
-                            {t('xirr')}: {formatPercent(xirr)}
-                        </span>
-                    )}
-                </div>
-                <div className="header-controls">
-                    <select onChange={(e) => setFilter(e.target.value)} value={filter}>
-                        <option value="ALL">{t('filter_all')}</option>
-                        {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-
-                    <select
-                        onChange={(e) => setSortOrder(e.target.value as 'desc' | 'asc')}
-                        value={sortOrder}
-                    >
-                        <option value="desc">{t('sort_value_highest')}</option>
-                        <option value="asc">{t('sort_value_lowest')}</option>
-                    </select>
-                </div>
-            </header>
-
-            <PortfolioEvolutionSection
-                chartData={chartData}
-                isChartLoading={isChartLoading}
-                chartMode={chartMode}
-                isMerged={isMerged}
-                isStacked={isStacked}
-                activeSymbols={activeSymbols}
-                symbolNames={symbolNames}
-                onToggleMerged={() => setIsMerged(!isMerged)}
-                onToggleStacked={() => setIsStacked(!isStacked)}
-                onSetChartMode={setChartMode}
+            <AnalysisHeader
+                totalValue={data.totalValue}
+                cashBalance={data.cashBalance}
+                xirr={data.xirr}
+                filter={data.filter}
+                sortOrder={data.sortOrder}
+                categories={data.categories}
+                onFilterChange={data.setFilter}
+                onSortOrderChange={data.setSortOrder}
             />
-
-            <DistributionChart positions={filteredAndSortedPositions} />
-
-            <YearlyRoiSection yearlyRois={yearlyRois} isChartLoading={isChartLoading} />
-
+            <PortfolioEvolutionSection
+                chartData={data.chartData}
+                isChartLoading={data.isChartLoading}
+                chartMode={data.chartMode}
+                isMerged={data.isMerged}
+                isStacked={data.isStacked}
+                activeSymbols={data.activeSymbols}
+                symbolNames={data.symbolNames}
+                onToggleMerged={() => data.setIsMerged(!data.isMerged)}
+                onToggleStacked={() => data.setIsStacked(!data.isStacked)}
+                onSetChartMode={data.setChartMode}
+            />
+            <DistributionChart positions={data.filteredAndSortedPositions} />
+            <YearlyRoiSection yearlyRois={data.yearlyRois} isChartLoading={data.isChartLoading} />
             <div className="positions-grid">
-                {filteredAndSortedPositions.map(pos => (
+                {data.filteredAndSortedPositions.map(pos => (
                     <PositionCard
                         key={pos.Symbol + pos.Name}
                         position={pos}
-                        yearlyRois={yearlyRois}
+                        yearlyRois={data.yearlyRois}
                         onSelect={onSelectPosition}
                     />
                 ))}

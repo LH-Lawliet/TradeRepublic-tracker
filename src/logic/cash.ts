@@ -1,6 +1,8 @@
 import type { Transaction } from './types';
 import { getFeeAmount, getNetAmount, getTaxAmount, isIncomeTransaction, normalizeTransactionType } from './finance';
 import { getCategoryFromMcc, getCategoryLogo } from './mcc';
+import { getTransactionDate } from './transactions';
+import { CASH_MOVEMENT_COLORS } from '../theme/categoryColors';
 
 export interface ExpenseRecord {
     id: string;
@@ -30,10 +32,6 @@ export interface CashMovementRecord {
 export interface CashBalancePoint {
     date: string;
     balance: number;
-}
-
-function getTransactionDate(tx: Transaction): string {
-    return String(tx.date || tx.datetime || '').split('T')[0] || '';
 }
 
 function getSignedCashAmount(tx: Transaction): number {
@@ -71,17 +69,17 @@ function classifyCashMovement(tx: Transaction, amount: number): { category: stri
     const type = normalizeTransactionType(tx.type);
 
     if (isIncomeTransaction(tx)) {
-        return { category: 'Interest & Dividends', color: '#22c55e' };
+        return { category: 'Interest & Dividends', color: CASH_MOVEMENT_COLORS.income };
     }
 
     if (type.includes('TRANSFER') || type.includes('INBOUND') || type.includes('CUSTOMER') || type.includes('MANUAL_CASH')) {
         return amount >= 0
-            ? { category: 'Deposits', color: '#10b981' }
-            : { category: 'Withdrawals', color: '#f97316' };
+            ? { category: 'Deposits', color: CASH_MOVEMENT_COLORS.deposit }
+            : { category: 'Withdrawals', color: CASH_MOVEMENT_COLORS.withdrawal };
     }
 
     if (type.includes('FEE') || type.includes('TAX')) {
-        return { category: 'Fees & Taxes', color: '#ef4444' };
+        return { category: 'Fees & Taxes', color: CASH_MOVEMENT_COLORS.fee };
     }
 
     if (tx.mcc_code) {
@@ -90,8 +88,8 @@ function classifyCashMovement(tx: Transaction, amount: number): { category: stri
     }
 
     return amount >= 0
-        ? { category: 'Other Income', color: '#38bdf8' }
-        : { category: 'Other Outflows', color: '#cbd5e1' };
+        ? { category: 'Other Income', color: CASH_MOVEMENT_COLORS.otherIncome }
+        : { category: 'Other Outflows', color: CASH_MOVEMENT_COLORS.otherOutflow };
 }
 
 export function processCashTransactions(transactions: Transaction[]) {
@@ -103,7 +101,6 @@ export function processCashTransactions(transactions: Transaction[]) {
 
     const expenses: ExpenseRecord[] = expenseTxs.map((t, index) => {
         const merchantName = t.name || 'Unknown';
-
         const catInfo = getCategoryFromMcc(t.mcc_code);
         const logoUrl = getCategoryLogo(catInfo.label);
 

@@ -8,14 +8,11 @@ import {
     normalizeTransactionType
 } from './finance';
 import type { Position, Transaction, PortfolioChartPoint, PortfolioHistoryResult, YearlyRoiData } from './types';
+import { getTransactionDate } from './transactions';
 
 interface CashFlow {
     date: string;
     amount: number;
-}
-
-function getDate(tx: Transaction): string {
-    return String(tx.date || tx.datetime || '').split('T')[0] || '';
 }
 
 function getAbsoluteAmount(tx: Transaction): number {
@@ -43,7 +40,7 @@ function matchesAccountFilter(tx: Transaction, accountFilter: string) {
 }
 
 function hasSecurityQuantity(tx: Transaction) {
-    return Boolean(tx.symbol && getDate(tx) && getTradeQuantityDelta(tx) !== null);
+    return Boolean(tx.symbol && getTransactionDate(tx) && getTradeQuantityDelta(tx) !== null);
 }
 
 function isBuyLike(type: string) {
@@ -170,8 +167,8 @@ export async function buildPortfolioHistory(
     accountFilter = 'ALL'
 ): Promise<PortfolioHistoryResult> {
     const relevantTransactions = allTransactions
-        .filter(tx => getDate(tx) && matchesAccountFilter(tx, accountFilter))
-        .sort((a, b) => new Date(getDate(a)).getTime() - new Date(getDate(b)).getTime());
+        .filter(tx => getTransactionDate(tx) && matchesAccountFilter(tx, accountFilter))
+        .sort((a, b) => new Date(getTransactionDate(a)).getTime() - new Date(getTransactionDate(b)).getTime());
 
     const securityTransactions = relevantTransactions.filter(hasSecurityQuantity);
     const symbols = new Set(securityTransactions.map(tx => tx.symbol).filter(symbol => symbol && symbol !== '-'));
@@ -249,7 +246,7 @@ export async function buildPortfolioHistory(
         let externalFlowToday = 0;
         let incomeToday = 0;
 
-        while (txIndex < relevantTransactions.length && getDate(relevantTransactions[txIndex]!) <= dateStr) {
+        while (txIndex < relevantTransactions.length && getTransactionDate(relevantTransactions[txIndex]!) <= dateStr) {
             const tx = relevantTransactions[txIndex]!;
             const type = normalizeTransactionType(tx.type);
             const sym = tx.symbol;
@@ -260,7 +257,7 @@ export async function buildPortfolioHistory(
                 cashBalance += netIncome;
                 incomeToday += netIncome;
                 if (netIncome > 0) {
-                    cashFlows.push({ date: getDate(tx), amount: netIncome });
+                    cashFlows.push({ date: getTransactionDate(tx), amount: netIncome });
                 }
                 txIndex++;
                 continue;
@@ -311,12 +308,12 @@ export async function buildPortfolioHistory(
                         externalFlowToday += contributionValue;
                         cashBalance -= contributionValue;
                         if (contributionValue > 0) {
-                            cashFlows.push({ date: getDate(tx), amount: -contributionValue });
+                            cashFlows.push({ date: getTransactionDate(tx), amount: -contributionValue });
                         }
                     } else if (isTransferInLike(type)) {
                         externalFlowToday += contributionValue;
                         if (contributionValue > 0) {
-                            cashFlows.push({ date: getDate(tx), amount: -contributionValue });
+                            cashFlows.push({ date: getTransactionDate(tx), amount: -contributionValue });
                         }
                     }
                 } else if (quantityDelta < 0) {
@@ -337,12 +334,12 @@ export async function buildPortfolioHistory(
                         externalFlowToday -= cashWithdrawal;
                         cashBalance += cashWithdrawal;
                         if (cashWithdrawal > 0) {
-                            cashFlows.push({ date: getDate(tx), amount: cashWithdrawal });
+                            cashFlows.push({ date: getTransactionDate(tx), amount: cashWithdrawal });
                         }
                     } else if (isTransferOutLike(type)) {
                         externalFlowToday -= debitValue;
                         if (debitValue > 0) {
-                            cashFlows.push({ date: getDate(tx), amount: debitValue });
+                            cashFlows.push({ date: getTransactionDate(tx), amount: debitValue });
                         }
                     } else if (isWorthlessLike(type)) {
                         // No external flow: the value loss remains in performance.

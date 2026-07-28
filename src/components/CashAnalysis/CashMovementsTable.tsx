@@ -1,7 +1,6 @@
 import type { CashMovementRecord } from '../../logic/cash';
-import { formatEuro } from '../../logic/format';
 import { t } from '../../i18n/config';
-import { withAlphaSuffix } from '../../theme/cssVars';
+import CategoryTableRow from './CategoryTableRow';
 
 interface Props {
     movements: CashMovementRecord[];
@@ -23,35 +22,15 @@ export default function CashMovementsTable({ movements }: Props) {
                     </thead>
                     <tbody>
                         {movements.map((movement) => (
-                            <tr key={movement.id}>
-                                <td>{movement.date}</td>
-                                <td className="merchant-cell">
-                                    <div className="logo-container">
-                                        <div
-                                            className="logo-fallback"
-                                            style={{ backgroundColor: movement.color }}
-                                        >
-                                            {movement.label.charAt(0).toUpperCase()}
-                                        </div>
-                                    </div>
-                                    <span>{movement.label}</span>
-                                </td>
-                                <td>
-                                    <span
-                                        className="category-badge"
-                                        style={{
-                                            backgroundColor: withAlphaSuffix(movement.color),
-                                            color: movement.color,
-                                        }}
-                                    >
-                                        {movement.category}
-                                    </span>
-                                </td>
-                                <td className={movement.amount >= 0 ? 'amount-cell positive' : 'amount-cell negative'}>
-                                    {movement.amount >= 0 ? '+' : '-'}
-                                    {formatEuro(Math.abs(movement.amount))}
-                                </td>
-                            </tr>
+                            <CategoryTableRow
+                                key={movement.id}
+                                date={movement.date}
+                                label={movement.label}
+                                category={movement.category}
+                                color={movement.color}
+                                amount={movement.amount}
+                                signed
+                            />
                         ))}
                     </tbody>
                 </table>

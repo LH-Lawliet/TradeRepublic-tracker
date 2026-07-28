@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { ResponsiveContainer, AreaChart, XAxis, YAxis, Tooltip } from 'recharts';
 import type { PortfolioChartPoint } from '../../logic/types';
 import { downsampleSeries } from '../../logic/chartData';
@@ -13,31 +13,43 @@ interface Props {
     data: PortfolioChartPoint[];
     mode: 'ABSOLUTE' | 'RELATIVE';
     symbols: string[];
-    symbolNames: Record<string, string>; // Added prop to receive the symbol-to-name mapping
+    symbolNames: Record<string, string>;
     isStacked: boolean;
     isMerged: boolean;
 }
 
 function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged }: Props) {
-    // State to track which specific Area is being hovered
     const [hoveredSymbol, setHoveredSymbol] = useState<string | null>(null);
 
-    // 1. Dynamic Downsampling Logic
     const displayData = useMemo(
         () => downsampleSeries(data, CHART_MAX_POINTS),
         [data],
+    );
+
+    const isAbsolute = mode === 'ABSOLUTE';
+    const domain: [number | string, number | string] = (isStacked && !isMerged) ? [0, 'auto'] : ['auto', 'auto'];
+
+    const renderTooltip = useCallback(
+        (props: { active?: boolean; payload?: unknown; label?: string | number }) => (
+            <PortfolioChartTooltip
+                active={props.active}
+                payload={props.payload as Parameters<typeof PortfolioChartTooltip>[0]['payload']}
+                label={props.label as string | undefined}
+                isAbsolute={isAbsolute}
+                isMerged={isMerged}
+                hoveredSymbol={hoveredSymbol}
+                symbolNames={symbolNames}
+            />
+        ),
+        [isAbsolute, isMerged, hoveredSymbol, symbolNames],
     );
 
     if (displayData.length === 0 || (symbols.length === 0 && !isMerged)) {
         return <p>{t('no_chart_data')}</p>;
     }
 
-    const isAbsolute = mode === 'ABSOLUTE';
-    const domain: [any, any] = (isStacked && !isMerged) ? [0, 'auto'] : ['auto', 'auto'];
-
     return (
         <ResponsiveContainer width="100%" height="100%">
-            {/* 2. Feed the decimated data to the chart, clear hover on mouse leave */}
             <AreaChart data={displayData} onMouseLeave={() => setHoveredSymbol(null)}>
                 <XAxis
                     dataKey="date"
@@ -53,19 +65,7 @@ function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged 
                         isAbsolute ? formatEuro(val, 0) : formatPercentPoints(val)
                     }
                 />
-                <Tooltip
-                    content={(props) => (
-                        <PortfolioChartTooltip
-                            active={props.active}
-                            payload={props.payload as any}
-                            label={props.label as string | undefined}
-                            isAbsolute={isAbsolute}
-                            isMerged={isMerged}
-                            hoveredSymbol={hoveredSymbol}
-                            symbolNames={symbolNames}
-                        />
-                    )}
-                />
+                <Tooltip content={renderTooltip} />
                 <PortfolioChartAreas
                     isAbsolute={isAbsolute}
                     isMerged={isMerged}
@@ -78,5 +78,4 @@ function PortfolioChart({ data, mode, symbols, symbolNames, isStacked, isMerged 
     );
 }
 
-// Wrap the export in React.memo to prevent unnecessary SVG recalculations
 export default memo(PortfolioChart);

@@ -10,7 +10,7 @@ import type { CashBalancePoint } from '../../logic/cash';
 import { formatEuro, formatEuroValue } from '../../logic/format';
 import { t } from '../../i18n/config';
 import { axisTickStyle, chartTheme } from '../../theme/cssVars';
-import { CHART_MARGIN, CHART_MIN_TICK_GAP_WIDE, CHART_STROKE_WIDTH } from '../../theme/charts';
+import { CHART_MARGIN, CHART_MIN_TICK_GAP_WIDE, CHART_DOT_RADIUS, CHART_STROKE_WIDTH } from '../../theme/charts';
 
 interface Props {
     data: CashBalancePoint[];
@@ -44,7 +44,7 @@ export default function CashBalanceChart({ data }: Props) {
                         stroke={chartTheme.accentLine()}
                         strokeWidth={CHART_STROKE_WIDTH}
                         dot={false}
-                        activeDot={{ r: 4 }}
+                        activeDot={{ r: CHART_DOT_RADIUS }}
                     />
                 </ComposedChart>
             </ResponsiveContainer>

@@ -1,14 +1,7 @@
-import { useEffect, useState } from 'react';
-import type { Transaction } from '../../logic/types';
 import {
-    processCashTransactions,
     sortCategoriesBySpend,
     withMonthTotals,
     buildCategoryPieData,
-    type ExpenseRecord,
-    type CashMovementRecord,
-    type CashBalancePoint,
-    type MonthlyExpenseChartData,
 } from '../../logic/cash';
 import { formatEuro } from '../../logic/format';
 import { t } from '../../i18n/config';
@@ -18,41 +11,22 @@ import ExpenseCategoryPie from './ExpenseCategoryPie';
 import ExpenseHistoryTable from './ExpenseHistoryTable';
 import CashBalanceChart from './CashBalanceChart';
 import CashMovementsTable from './CashMovementsTable';
+import CashAnalysisHeader from './CashAnalysisHeader';
+import { useCashAnalysisData } from './useCashAnalysisData';
 import './CashAnalysis.css';
 
-interface Props {
-    transactions: Transaction[];
-}
+import type { Transaction } from '../../logic/types';
 
 export default function CashAnalysis({ transactions }: Props) {
-    const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
-    const [cashMovements, setCashMovements] = useState<CashMovementRecord[]>([]);
-    const [cashBalanceData, setCashBalanceData] = useState<CashBalancePoint[]>([]);
-    const [currentCashBalance, setCurrentCashBalance] = useState(0);
-    const [chartData, setChartData] = useState<MonthlyExpenseChartData[]>([]);
-    const [uniqueCategories, setUniqueCategories] = useState<string[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        let isMounted = true;
-
-        async function loadData() {
-            setIsLoading(true);
-            const data = await processCashTransactions(transactions);
-            if (isMounted) {
-                setExpenses(data.expenses);
-                setCashMovements(data.cashMovements);
-                setCashBalanceData(data.cashBalanceData);
-                setCurrentCashBalance(data.currentCashBalance);
-                setChartData(data.chartData);
-                setUniqueCategories(data.uniqueCategories);
-                setIsLoading(false);
-            }
-        }
-
-        loadData();
-        return () => { isMounted = false; };
-    }, [transactions]);
+    const {
+        expenses,
+        cashMovements,
+        cashBalanceData,
+        currentCashBalance,
+        chartData,
+        uniqueCategories,
+        isLoading,
+    } = useCashAnalysisData(transactions);
 
     if (isLoading) {
         return <div className="cash-container"><p>{t('cash_loading')}</p></div>;
@@ -71,19 +45,7 @@ export default function CashAnalysis({ transactions }: Props) {
 
     return (
         <div className="cash-container">
-            <header className="cash-header">
-                <h2>{t('expense_analysis')}</h2>
-                <div className="cash-stats">
-                    <div className={currentCashBalance >= 0 ? 'stat positive' : 'stat negative'}>
-                        <span>{t('cash_balance')}</span>
-                        <strong>{formatEuro(currentCashBalance)}</strong>
-                    </div>
-                    <div className="stat spending">
-                        <span>{t('total_tracked')}</span>
-                        <strong>{formatEuro(totalTracked)}</strong>
-                    </div>
-                </div>
-            </header>
+            <CashAnalysisHeader currentCashBalance={currentCashBalance} totalTracked={totalTracked} />
 
             <div className="chart-section cash-balance-section">
                 <h3>{t('cash_balance_history')}</h3>
@@ -97,16 +59,12 @@ export default function CashAnalysis({ transactions }: Props) {
                         sortedCategories={sortedCategories}
                         getCategoryColor={getCategoryColor}
                     />
-
                     <ExpenseCategoryPie data={pieData} />
-
                     <ExpenseHistoryTable expenses={expenses} />
                 </>
             )}
 
-            {cashMovements.length > 0 && (
-                <CashMovementsTable movements={cashMovements} />
-            )}
+            {cashMovements.length > 0 && <CashMovementsTable movements={cashMovements} />}
         </div>
     );
 }
