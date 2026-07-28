@@ -1,5 +1,6 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceDot } from 'recharts';
 import type { ChartPoint, RoiRecord } from '../../logic/types';
+import { formatEuro } from '../../logic/format';
 import { t } from '../../i18n/config';
 import {
     axisTickStyle,
@@ -41,7 +42,7 @@ export default function AssetChart({ data, trades }: Props) {
                     domain={[minPrice, maxPrice]}
                     stroke={chartTheme.axisStroke()}
                     tick={axisTickStyle()}
-                    tickFormatter={(val) => `€${val.toFixed(0)}`}
+                    tickFormatter={(val) => formatEuro(val, 0)}
                 />
                 <Tooltip
                     contentStyle={tooltipContentStyle()}

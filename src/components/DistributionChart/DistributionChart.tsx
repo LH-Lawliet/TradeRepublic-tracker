@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { ResponsiveContainer, PieChart, Pie, Tooltip, Cell } from 'recharts';
 import type { Position } from '../../logic/types';
+import { assetSliceStyle, buildDistributionData } from '../../logic/distribution';
+import { formatEuroValue } from '../../logic/format';
 import { t } from '../../i18n/config';
 import { getChartColor } from '../../theme/chartPalette';
 import { tooltipContentStyle, tooltipItemStyle } from '../../theme/cssVars';
@@ -9,9 +11,6 @@ import {
     CHART_STROKE_WIDTH_THICK,
     PIE_INNER_RADIUS,
     PIE_LABEL_MIN_PERCENT,
-    PIE_OPACITY_BASE,
-    PIE_OPACITY_MOD,
-    PIE_OPACITY_STEP,
     PIE_OUTER_INNER,
     PIE_OUTER_RADIUS,
 } from '../../theme/charts';
@@ -22,57 +21,10 @@ interface Props {
 }
 
 export default function DistributionChart({ positions }: Props) {
-    const { categoryData, assetData } = useMemo(() => {
-        // 1. Filter out zero/negative values
-        const validPositions = positions.filter(p => p.TotalValue > 0);
-
-        // 2. Group positions hierarchically
-        const grouped: Record<string, { total: number, assets: any[] }> = {};
-        validPositions.forEach(p => {
-            let group = grouped[p.Account];
-            if (!group) {
-                group = { total: 0, assets: [] };
-                grouped[p.Account] = group;
-            }
-            group.total += p.TotalValue;
-            group.assets.push({
-                name: p.Name || p.Symbol,
-                value: p.TotalValue,
-                category: p.Account
-            });
-        });
-
-        // 3. Extract entries and sort categories by their total value (largest categories first)
-        const sortedEntries = Object.entries(grouped).sort(
-            ([, infoA], [, infoB]) => infoB.total - infoA.total
-        );
-
-        const categoryData: any[] = [];
-        const assetData: any[] = [];
-
-        // 4. Build the flattened arrays sequentially to preserve angular alignment
-        sortedEntries.forEach(([catName, catInfo], index) => {
-            // Push the inner ring data
-            categoryData.push({
-                name: catName,
-                value: catInfo.total,
-                colorIndex: index // Keep track of the color index for the outer ring
-            });
-
-            // Sort assets within this specific category
-            const sortedAssets = catInfo.assets.sort((a, b) => b.value - a.value);
-
-            // Push the outer ring data, tagging them with the parent's color index
-            sortedAssets.forEach(asset => {
-                assetData.push({
-                    ...asset,
-                    colorIndex: index
-                });
-            });
-        });
-
-        return { categoryData, assetData };
-    }, [positions]);
+    const { categoryData, assetData } = useMemo(
+        () => buildDistributionData(positions),
+        [positions],
+    );
 
     if (assetData.length === 0) return null;
 
@@ -111,21 +63,29 @@ export default function DistributionChart({ positions }: Props) {
                             outerRadius={PIE_OUTER_RADIUS}
                             stroke="var(--bg-secondary)"
                             strokeWidth={CHART_STROKE_WIDTH}
-                            label={({ name, percent = 0 }: any) => percent > PIE_LABEL_MIN_PERCENT ? `${name} ${(percent * 100).toFixed(0)}%` : ''}
+                            label={({ name, percent = 0 }: any) =>
+                                percent > PIE_LABEL_MIN_PERCENT
+                                    ? `${name} ${(percent * 100).toFixed(0)}%`
+                                    : ''
+                            }
                             labelLine={false}
                         >
                             {assetData.map((entry, index) => {
-                                const baseColor = getChartColor(entry.colorIndex);
-                                // Varies opacity slightly so assets of the same category don't blend entirely
-                                const opacity = PIE_OPACITY_BASE - (index % PIE_OPACITY_MOD) * PIE_OPACITY_STEP;
-                                return <Cell key={`ast-${index}`} fill={baseColor} fillOpacity={opacity} />;
+                                const style = assetSliceStyle(entry, index);
+                                return (
+                                    <Cell
+                                        key={`ast-${index}`}
+                                        fill={style.fill}
+                                        fillOpacity={style.fillOpacity}
+                                    />
+                                );
                             })}
                         </Pie>
 
                         <Tooltip
                             contentStyle={tooltipContentStyle()}
                             itemStyle={tooltipItemStyle()}
-                            formatter={(value: any) => `€${Number(value || 0).toFixed(2)}`}
+                            formatter={(value: any) => formatEuroValue(value)}
                         />
                     </PieChart>
                 </ResponsiveContainer>
