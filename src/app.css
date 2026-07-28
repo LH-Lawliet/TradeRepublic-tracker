@@ -86,6 +86,7 @@
     --chart-height-pie: 45vh;
     --chart-height-income: 42vh;
     --income-summary-min-col: 9rem;
+    --expense-month-card-min: 16rem;
     --income-summary-max-width: 48rem;
     --income-summary-width: 54vw;
     --breakpoint-md: 800px;

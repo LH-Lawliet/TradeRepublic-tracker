@@ -4,7 +4,7 @@ import { fetchLivePrices } from '../../logic/api';
 import { parseCsvFile } from '../../logic/parser';
 import { calculatePositions as calcPosSync } from '../../logic/finance';
 
-export type ViewState = 'UPLOAD' | 'TRANSACTIONS' | 'ANALYSIS' | 'DETAIL' | 'CASH' | 'INCOME';
+export type ViewState = 'UPLOAD' | 'TRANSACTIONS' | 'ANALYSIS' | 'DETAIL' | 'CASH' | 'CASH_MONTH' | 'INCOME';
 
 const MARKET_DATA_STORAGE_KEY = 'tr-analyzer-online-market-data-enabled';
 
@@ -33,6 +33,7 @@ export function useAppState() {
     const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [positions, setPositions] = useState<Position[]>([]);
     const [selectedPos, setSelectedPos] = useState<Position | null>(null);
+    const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
     const [useExternalMarketData, setUseExternalMarketData] = useState(getInitialMarketDataPreference);
 
     const handleUpload = async (file: File) => {
@@ -40,6 +41,7 @@ export function useAppState() {
         setTransactions(data);
         setPositions([]);
         setSelectedPos(null);
+        setSelectedMonth(null);
         setView('TRANSACTIONS');
     };
 
@@ -58,6 +60,11 @@ export function useAppState() {
     const handleSelectPosition = (pos: Position) => {
         setSelectedPos(pos);
         setView('DETAIL');
+    };
+
+    const handleSelectMonth = (month: string) => {
+        setSelectedMonth(month);
+        setView('CASH_MONTH');
     };
 
     const handleMarketDataToggle = async (enabled: boolean) => {
@@ -86,10 +93,12 @@ export function useAppState() {
         transactions,
         positions,
         selectedPos,
+        selectedMonth,
         useExternalMarketData,
         handleUpload,
         handleAnalyze,
         handleSelectPosition,
+        handleSelectMonth,
         handleMarketDataToggle,
     };
 }

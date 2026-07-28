@@ -202,3 +202,164 @@
         width: 100%;
     }
 }
+
+.expense-month-section {
+    flex: none;
+    min-height: 0;
+}
+
+.expense-month-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--expense-month-card-min), 1fr));
+    gap: var(--gap-md);
+}
+
+.expense-month-card {
+    background: var(--bg-primary);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    padding: var(--spacing-sm) var(--gap-md);
+    text-align: left;
+    transition: border-color var(--transition-normal), background-color var(--transition-normal);
+    width: 100%;
+
+    &:hover {
+        background: var(--bg-secondary);
+        border-color: var(--text-secondary);
+    }
+}
+
+.expense-month-card-title {
+    color: var(--text-primary);
+    font-size: var(--font-size-root);
+    margin: 0;
+}
+
+.expense-month-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-sm);
+}
+
+.expense-month-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+
+    span {
+        color: var(--text-secondary);
+        font-size: var(--font-size-xs);
+    }
+
+    strong {
+        color: var(--text-primary);
+        font-size: var(--font-size-sm);
+    }
+
+    &.spending strong {
+        color: var(--negative-color);
+    }
+
+    &.positive strong {
+        color: var(--positive-color);
+    }
+}
+
+.expense-month-top {
+    border-top: var(--border-width) solid var(--border-color);
+    padding-top: var(--spacing-sm);
+
+    ul {
+        list-style: none;
+        margin: var(--gap-xs) 0 0;
+        padding: 0;
+    }
+
+    li {
+        color: var(--text-secondary);
+        display: flex;
+        font-size: var(--font-size-xs);
+        justify-content: space-between;
+        margin-bottom: var(--gap-xs);
+
+        span:last-child {
+            color: var(--text-primary);
+            font-weight: var(--font-weight-semibold);
+        }
+    }
+}
+
+.expense-month-top-label {
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.expense-month-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    animation: fadeIn var(--transition-normal);
+    flex: 1;
+    min-height: 0;
+}
+
+.expense-month-detail-title {
+    margin: 0;
+}
+
+.expense-month-detail-header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-sm);
+
+    h3 {
+        margin: 0;
+    }
+}
+
+.expense-month-sort {
+    align-items: center;
+    display: flex;
+    gap: var(--gap-sm);
+
+    span {
+        color: var(--text-secondary);
+        font-size: var(--font-size-xs);
+    }
+}
+
+.sort-toggle {
+    background-color: transparent;
+    border: var(--border-width) solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    padding: var(--padding-toggle-y) var(--padding-toggle-x);
+
+    &.active {
+        background-color: var(--bg-primary);
+        border-color: var(--text-secondary);
+        color: var(--text-primary);
+    }
+
+    &:hover {
+        background-color: var(--bg-primary);
+    }
+}
+
+@media (max-width: 800px) {
+    .expense-month-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-month-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--gap-sm);
+    }
+}

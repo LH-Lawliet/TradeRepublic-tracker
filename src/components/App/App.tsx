@@ -5,6 +5,7 @@ import TransactionTable from '../Transactions/TransactionTable';
 import StockAnalysis from '../StockAnalysis/StockAnalysis';
 import IncomeAnalysis from '../IncomeAnalysis/IncomeAnalysis';
 import PositionDetail from '../PositionDetail/PositionDetail';
+import ExpenseMonthDetail from '../CashAnalysis/ExpenseMonthDetail';
 import MarketDataControls from './MarketDataControls';
 import { useAppState } from './useAppState';
 import './App.css';
@@ -16,10 +17,12 @@ export default function App() {
         transactions,
         positions,
         selectedPos,
+        selectedMonth,
         useExternalMarketData,
         handleUpload,
         handleAnalyze,
         handleSelectPosition,
+        handleSelectMonth,
         handleMarketDataToggle,
     } = useAppState();
 
@@ -73,8 +76,19 @@ export default function App() {
                     <button className="back-btn" onClick={() => setView('TRANSACTIONS')}>
                         &larr; {t('back_to_transactions')}
                     </button>
-                    <CashAnalysis transactions={transactions} />
+                    <CashAnalysis
+                        transactions={transactions}
+                        onSelectMonth={handleSelectMonth}
+                    />
                 </div>
+            )}
+
+            {view === 'CASH_MONTH' && selectedMonth && (
+                <ExpenseMonthDetail
+                    month={selectedMonth}
+                    transactions={transactions}
+                    onBack={() => setView('CASH')}
+                />
             )}
 
             {view === 'INCOME' && (

@@ -48,7 +48,6 @@ export default function MonthlySpendingChart({ data, sortedCategories, getCatego
                         />
                         <Legend wrapperStyle={legendWrapperStyle()} />
 
-                        {/* Render the stacked bars globally sorted */}
                         {sortedCategories.map((category) => (
                             <Bar
                                 key={category}
@@ -59,7 +58,6 @@ export default function MonthlySpendingChart({ data, sortedCategories, getCatego
                             />
                         ))}
 
-                        {/* Invisible Line that floats at the top of the stack to hold the labels */}
                         <Line
                             dataKey="monthTotal"
                             type="monotone"

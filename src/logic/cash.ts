@@ -3,7 +3,7 @@ import { getFeeAmount, getNetAmount, getTaxAmount, isIncomeTransaction, normaliz
 import { getCategoryFromMcc, getCategoryLogo } from './mcc';
 import { getTransactionDate } from './transactions';
 import { CATEGORY_COLORS, CATEGORY_FALLBACK_COLOR, CASH_MOVEMENT_COLORS } from '../theme/categoryColors';
-import { PIE_GROUP_OTHER_PERCENT } from '../theme/charts';
+import { MONTH_TOP_EXPENSES_COUNT, PIE_GROUP_OTHER_PERCENT } from '../theme/charts';
 
 export interface ExpenseRecord {
     id: string;
@@ -203,6 +203,112 @@ export function withMonthTotals(
         );
         return { ...monthData, monthTotal };
     });
+}
+
+export interface MonthlyExpenseSummary {
+    month: string;
+    totalExpense: number;
+    totalIncoming: number;
+    totalInvestmentIncome: number;
+    totalInvestmentExpense: number;
+    topExpenses: ExpenseRecord[];
+    expenses: ExpenseRecord[];
+}
+
+export type ExpenseSortKey = 'date' | 'amount';
+
+function getInvestmentByMonth(transactions: Transaction[]): Record<string, { income: number; expense: number }> {
+    const byMonth: Record<string, { income: number; expense: number }> = {};
+
+    for (const tx of transactions) {
+        if (!isSecurityTransaction(tx)) {
+            continue;
+        }
+        const date = getTransactionDate(tx);
+        if (!date) {
+            continue;
+        }
+        const amount = getSignedCashAmount(tx);
+        if (amount === 0) {
+            continue;
+        }
+
+        const month = date.substring(0, 7);
+        if (!byMonth[month]) {
+            byMonth[month] = { income: 0, expense: 0 };
+        }
+        if (amount > 0) {
+            byMonth[month].income += amount;
+        } else {
+            byMonth[month].expense += Math.abs(amount);
+        }
+    }
+
+    return byMonth;
+}
+
+/** Per-month expense totals, incoming cash, and top expenses for overview cards. */
+export function buildMonthlySummaries(
+    expenses: ExpenseRecord[],
+    cashMovements: CashMovementRecord[],
+    transactions: Transaction[],
+): MonthlyExpenseSummary[] {
+    const byMonth: Record<string, ExpenseRecord[]> = {};
+
+    for (const exp of expenses) {
+        const month = exp.date.substring(0, 7);
+        if (!byMonth[month]) {
+            byMonth[month] = [];
+        }
+        byMonth[month].push(exp);
+    }
+
+    const incomingByMonth: Record<string, number> = {};
+    for (const mov of cashMovements) {
+        if (mov.amount <= 0) {
+            continue;
+        }
+        const month = mov.date.substring(0, 7);
+        incomingByMonth[month] = (incomingByMonth[month] || 0) + mov.amount;
+    }
+
+    const investmentByMonth = getInvestmentByMonth(transactions);
+
+    const months = new Set([
+        ...Object.keys(byMonth),
+        ...Object.keys(incomingByMonth),
+        ...Object.keys(investmentByMonth),
+    ]);
+
+    return [...months]
+        .sort((a, b) => b.localeCompare(a))
+        .map(month => {
+            const monthExpenses = byMonth[month] || [];
+            const totalExpense = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const topExpenses = [...monthExpenses]
+                .sort((a, b) => b.amount - a.amount || b.date.localeCompare(a.date))
+                .slice(0, MONTH_TOP_EXPENSES_COUNT);
+            const investment = investmentByMonth[month];
+
+            return {
+                month,
+                totalExpense,
+                totalIncoming: incomingByMonth[month] || 0,
+                totalInvestmentIncome: investment?.income ?? 0,
+                totalInvestmentExpense: investment?.expense ?? 0,
+                topExpenses,
+                expenses: monthExpenses.sort((a, b) => b.date.localeCompare(a.date)),
+            };
+        });
+}
+
+/** Sort expenses by date (newest first) or amount (highest first). */
+export function sortExpenses(expenses: ExpenseRecord[], sortBy: ExpenseSortKey): ExpenseRecord[] {
+    const sorted = [...expenses];
+    if (sortBy === 'amount') {
+        return sorted.sort((a, b) => b.amount - a.amount || b.date.localeCompare(a.date));
+    }
+    return sorted.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export interface CategoryPieSlice {
