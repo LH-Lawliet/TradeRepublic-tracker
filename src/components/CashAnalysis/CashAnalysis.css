@@ -73,6 +73,16 @@
     }
 }
 
+.pie-chart-section {
+    height: var(--chart-height-pie);
+
+    .pie-slice-label-text {
+        fill: var(--text-secondary);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+    }
+}
+
 .cash-balance-section {
     min-height: var(--chart-height-income);
 }

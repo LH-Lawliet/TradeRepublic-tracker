@@ -14,7 +14,7 @@
     justify-content: center;
 }
 
-/* Ensure pie labels match the dark mode theme */
+.pie-slice-label-text,
 .recharts-pie-label-text {
     fill: var(--text-secondary);
     font-size: var(--font-size-xs);
