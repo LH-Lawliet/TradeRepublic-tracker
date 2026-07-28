@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Area } from 'recharts';
 import { getChartColor } from '../../theme/chartPalette';
 import {
@@ -14,7 +15,8 @@ interface Props {
     onHoverSymbol: (symbol: string) => void;
 }
 
-export default function PortfolioChartAreas({
+/** Renders portfolio area layers. Memoized so view toggles skip React reconciliation. */
+function PortfolioChartAreas({
     isAbsolute,
     isMerged,
     isStacked,
@@ -36,6 +38,9 @@ export default function PortfolioChartAreas({
         );
     }
 
+    // Use a stable stackId string so toggling overlapped/stacked only changes geometry, not mount keys.
+    const stackId = isStacked ? 'portfolio-stack' : undefined;
+
     return (
         <>
             {symbols.map((sym, index) => {
@@ -47,7 +52,7 @@ export default function PortfolioChartAreas({
                         key={sym}
                         type="monotone"
                         dataKey={dataKey}
-                        stackId={isStacked ? '1' : undefined}
+                        stackId={stackId}
                         stroke={color}
                         fill={color}
                         fillOpacity={isStacked ? CHART_FILL_OPACITY_STACKED : CHART_FILL_OPACITY}
@@ -60,3 +65,5 @@ export default function PortfolioChartAreas({
         </>
     );
 }
+
+export default memo(PortfolioChartAreas);

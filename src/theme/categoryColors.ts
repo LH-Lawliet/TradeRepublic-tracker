@@ -26,3 +26,13 @@ export const CATEGORY_COLORS: Record<string, string> = {
 
 /** Fallback if the APIs fail / unknown category */
 export const CATEGORY_FALLBACK_COLOR = "#cbd5e1";
+
+/** Colors for non-MCC cash movement categories (deposits, fees, etc.). */
+export const CASH_MOVEMENT_COLORS = {
+    income: '#22c55e',
+    deposit: '#10b981',
+    withdrawal: '#f97316',
+    fee: '#ef4444',
+    otherIncome: '#38bdf8',
+    otherOutflow: '#cbd5e1',
+} as const;

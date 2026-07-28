@@ -13,7 +13,11 @@
     --secondary-accent: #8b5cf6;
     --secondary-accent-hover: #7c3aed;
     --positive-color: #22c55e;
+    --positive-hover: #16a34a;
     --negative-color: #ef4444;
+    --warning-color: #f59e0b;
+    --info-color: #38bdf8;
+    --info-color-hover: #0284c7;
     --border-color: #334155;
     --color-white: #ffffff;
     --chart-fallback-color: #8884d8;
@@ -80,6 +84,11 @@
     --chart-height-sm: 30vh;
     --chart-height-md: 40vh;
     --chart-height-pie: 45vh;
+    --chart-height-income: 42vh;
+    --income-summary-min-col: 9rem;
+    --income-summary-max-width: 48rem;
+    --income-summary-width: 54vw;
+    --breakpoint-md: 800px;
     --grid-min-col-width: 20vw;
     --logo-size: 2vw;
 

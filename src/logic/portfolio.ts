@@ -1,28 +1,43 @@
 import { fetchYahooChart } from './api';
-import { generateFallbackChart } from './finance';
+import { generateFallbackChart, getPositionCategory } from './finance';
 import type { Position, Transaction, PortfolioChartPoint, PortfolioHistoryResult, YearlyRoiData } from './types';
+import { getTransactionDate } from './transactions';
 
 export async function buildPortfolioHistory(
     visiblePositions: Position[],
-    allTransactions: Transaction[]
+    allTransactions: Transaction[],
+    useExternalMarketData = true,
+    accountFilter = 'ALL',
 ): Promise<PortfolioHistoryResult> {
-    if (visiblePositions.length === 0) return { history: [], yearlyRois: [] };
+    if (visiblePositions.length === 0) {
+        return { history: [], yearlyRois: [], xirr: null, cashBalance: null };
+    }
 
     // 1. Isolate the symbols currently visible (filtered)
     const symbols = new Set(visiblePositions.map(p => p.Symbol).filter(s => s !== '-'));
 
     // 2. Filter and sort transactions relevant only to these symbols
     const txs = allTransactions
-        .filter(t => symbols.has(t.symbol) && t.date && t.price && t.shares)
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        .filter(t =>
+            symbols.has(t.symbol) &&
+            getTransactionDate(t) &&
+            t.price &&
+            t.shares &&
+            (accountFilter === 'ALL' || getPositionCategory(t) === accountFilter)
+        )
+        .sort((a, b) => new Date(getTransactionDate(a)).getTime() - new Date(getTransactionDate(b)).getTime());
 
-    if (txs.length === 0) return { history: [], yearlyRois: [] };
+    if (txs.length === 0) {
+        return { history: [], yearlyRois: [], xirr: null, cashBalance: null };
+    }
 
-    const earliestDateStr = txs[0]!.date.split('T')[0]!;
+    const earliestDateStr = getTransactionDate(txs[0]!);
 
     // 3. Fetch historical charts for all visible symbols simultaneously
     const chartPromises = Array.from(symbols).map(async (sym) => {
-        const data = await fetchYahooChart(sym, earliestDateStr);
+        const data = useExternalMarketData
+            ? await fetchYahooChart(sym, earliestDateStr, { useExternalMarketData })
+            : [];
         return { sym, data };
     });
 
@@ -58,11 +73,11 @@ export async function buildPortfolioHistory(
     let txIndex = 0;
     const lastKnownPrices: Record<string, number> = {};
 
-    // Store a snapshot for our Annual ROI calculation
-    const dailySnapshots: Record<string, { shares: Record<string, number>, prices: Record<string, number> }> = {};
+    // Snapshot holdings/prices at each day for YoY ROI (ignores intrayear DCA)
+    const dailySnapshots: Record<string, { shares: Record<string, number>; prices: Record<string, number> }> = {};
 
     for (const dateStr of dateRange) {
-        while (txIndex < txs.length && txs[txIndex]!.date.split('T')[0]! <= dateStr) {
+        while (txIndex < txs.length && getTransactionDate(txs[txIndex]!) <= dateStr) {
             const tx = txs[txIndex]!;
             const sym = tx.symbol;
             const shares = Number(tx.shares);
@@ -92,20 +107,20 @@ export async function buildPortfolioHistory(
         const dataPoint: PortfolioChartPoint = {
             date: dateStr,
             absoluteValue: 0,
-            relativeReturn: 0
+            relativeReturn: 0,
         };
 
         for (const sym of symbols) {
-            const shares = currentShares[sym] || 0;
+            const symShares = currentShares[sym] || 0;
             const avgCost = averageCost[sym] || 0;
 
-            if (shares > 0) {
+            if (symShares > 0) {
                 const priceToday = priceLookup[sym]?.[dateStr];
                 if (priceToday !== undefined) lastKnownPrices[sym] = priceToday;
 
                 const currentPrice = lastKnownPrices[sym] || avgCost;
-                const assetAbsolute = shares * currentPrice;
-                const assetInvested = shares * avgCost;
+                const assetAbsolute = symShares * currentPrice;
+                const assetInvested = symShares * avgCost;
 
                 dailyAbsoluteValue += assetAbsolute;
                 dataPoint[`${sym}_absolute`] = assetAbsolute;
@@ -126,11 +141,11 @@ export async function buildPortfolioHistory(
         history.push(dataPoint);
         dailySnapshots[dateStr] = {
             shares: { ...currentShares },
-            prices: { ...lastKnownPrices }
+            prices: { ...lastKnownPrices },
         };
     }
 
-    // 6. Post-process the Snapshots to isolate true YoY Performance (Ignoring Intrayear DCA)
+    // 6. YoY performance from year-start holdings — ignores intrayear buys/sells
     const yearlyRois: YearlyRoiData[] = [];
     const years = Array.from(new Set(dateRange.map(d => d.substring(0, 4))));
 
@@ -142,7 +157,6 @@ export async function buildPortfolioHistory(
         const firstDayOfYear = daysInYear[0]!;
         const lastDayOfYear = daysInYear[daysInYear.length - 1]!;
 
-        // Snapshot of shares taken on the last day of the PREVIOUS year (or very first day for Year 1)
         let startShares: Record<string, number>;
         if (i > 0) {
             const prevYearDays = dateRange.filter(d => d.startsWith(years[i - 1]!));
@@ -160,16 +174,15 @@ export async function buildPortfolioHistory(
         const assetRois: Record<string, number> = {};
 
         for (const sym of symbols) {
-            const shares = startShares[sym] || 0;
+            const symShares = startShares[sym] || 0;
 
-            // Only calculate if we held the asset going into the year
-            if (shares > 0.0001) {
+            if (symShares > 0.0001) {
                 const pStart = startPrices[sym] || averageCost[sym] || 0;
                 const pEnd = endPrices[sym] || pStart;
 
                 if (pStart > 0) {
-                    const valStart = shares * pStart;
-                    const valEnd = shares * pEnd;
+                    const valStart = symShares * pStart;
+                    const valEnd = symShares * pEnd;
 
                     portfolioStartValue += valStart;
                     portfolioEndValue += valEnd;
@@ -188,5 +201,19 @@ export async function buildPortfolioHistory(
         }
     }
 
-    return { history, yearlyRois };
+    const symbolNames = Array.from(symbols).reduce((map, symbol) => {
+        const position = visiblePositions.find(pos => pos.Symbol === symbol);
+        const transaction = txs.find(tx => tx.symbol === symbol);
+        map[symbol] = position?.Name || transaction?.name || symbol;
+        return map;
+    }, {} as Record<string, string>);
+
+    return {
+        history,
+        yearlyRois,
+        symbols: Array.from(symbols),
+        symbolNames,
+        xirr: null,
+        cashBalance: null,
+    };
 }

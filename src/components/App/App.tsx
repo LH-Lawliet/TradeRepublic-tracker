@@ -1,47 +1,37 @@
-import { useState } from 'react';
-import type { Transaction, Position } from '../../logic/types';
-import { fetchLivePrices } from '../../logic/api';
 import { t } from '../../i18n/config';
-import { parseCsvFile } from '../../logic/parser';
-import { calculatePositions as calcPosSync } from '../../logic/finance';
 import CashAnalysis from '../CashAnalysis/CashAnalysis';
 import Uploader from '../Uploader/Uploader';
 import TransactionTable from '../Transactions/TransactionTable';
 import StockAnalysis from '../StockAnalysis/StockAnalysis';
+import IncomeAnalysis from '../IncomeAnalysis/IncomeAnalysis';
 import PositionDetail from '../PositionDetail/PositionDetail';
+import MarketDataControls from './MarketDataControls';
+import { useAppState } from './useAppState';
 import './App.css';
 
-type ViewState = 'UPLOAD' | 'TRANSACTIONS' | 'ANALYSIS' | 'DETAIL' | 'CASH';
-
 export default function App() {
-    const [view, setView] = useState<ViewState>('UPLOAD');
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [positions, setPositions] = useState<Position[]>([]);
-    const [selectedPos, setSelectedPos] = useState<Position | null>(null);
-
-    const handleUpload = async (file: File) => {
-        const data = await parseCsvFile(file);
-        setTransactions(data);
-        setView('TRANSACTIONS');
-    };
-
-    const handleAnalyze = async () => {
-        const basePositions = calcPosSync(transactions);
-        setPositions(basePositions);
-        setView('ANALYSIS');
-
-        // Asynchronously enrich with live prices
-        const enriched = await fetchLivePrices(basePositions);
-        setPositions([...enriched]);
-    };
-
-    const handleSelectPosition = (pos: Position) => {
-        setSelectedPos(pos);
-        setView('DETAIL');
-    };
+    const {
+        view,
+        setView,
+        transactions,
+        positions,
+        selectedPos,
+        useExternalMarketData,
+        handleUpload,
+        handleAnalyze,
+        handleSelectPosition,
+        handleMarketDataToggle,
+    } = useAppState();
 
     return (
         <div className="app-container">
+            {transactions.length > 0 && (
+                <MarketDataControls
+                    enabled={useExternalMarketData}
+                    onToggle={handleMarketDataToggle}
+                />
+            )}
+
             {view === 'UPLOAD' && <Uploader onUpload={handleUpload} />}
 
             {view === 'TRANSACTIONS' && (
@@ -50,6 +40,9 @@ export default function App() {
                         <button onClick={handleAnalyze}>{t('analyze_stocks')}</button>
                         <button className="btn-secondary" onClick={() => setView('CASH')}>
                             {t('analyze_cash')}
+                        </button>
+                        <button className="btn-income" onClick={() => setView('INCOME')}>
+                            {t('analyze_income')}
                         </button>
                     </div>
                     <TransactionTable transactions={transactions} />
@@ -61,6 +54,7 @@ export default function App() {
                     positions={positions}
                     transactions={transactions}
                     onSelectPosition={handleSelectPosition}
+                    useExternalMarketData={useExternalMarketData}
                     onBack={() => setView('TRANSACTIONS')}
                 />
             )}
@@ -70,6 +64,7 @@ export default function App() {
                     position={selectedPos}
                     transactions={transactions}
                     onBack={() => setView('ANALYSIS')}
+                    useExternalMarketData={useExternalMarketData}
                 />
             )}
 
@@ -79,6 +74,15 @@ export default function App() {
                         &larr; {t('back_to_transactions')}
                     </button>
                     <CashAnalysis transactions={transactions} />
+                </div>
+            )}
+
+            {view === 'INCOME' && (
+                <div className="view-wrapper">
+                    <button className="back-btn" onClick={() => setView('TRANSACTIONS')}>
+                        &larr; {t('back_to_transactions')}
+                    </button>
+                    <IncomeAnalysis transactions={transactions} />
                 </div>
             )}
         </div>
