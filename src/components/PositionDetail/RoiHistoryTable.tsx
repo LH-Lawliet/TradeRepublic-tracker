@@ -16,21 +16,21 @@ export default function RoiHistoryTable({ roiData }: Props) {
                     <tr>
                         <th>{t('date')}</th>
                         <th>{t('type')}</th>
-                        <th>{t('amount')}</th>
+                        <th>{t('price')}</th>
+                        <th>{t('exit_price')}</th>
                         <th>{t('roi_abs')}</th>
                         <th>{t('roi_ann')}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {roiData.map((r, i) => {
-                        const isBuy = r.Type.toUpperCase() === TRANSACTION_TYPE_BUY;
+                        const isBuy = r.Type.toUpperCase().includes(TRANSACTION_TYPE_BUY);
                         return (
                             <tr key={i}>
                                 <td>{r.Date}</td>
                                 <td>{r.Type}</td>
-                                <td>{formatEuro(r.Invested)}</td>
-
-                                {/* Only show ROI calculations for BUY transactions */}
+                                <td>{formatEuro(r.BuyPrice)}</td>
+                                <td>{isBuy ? formatEuro(r.CurrentPrice) : '-'}</td>
                                 <td className={isBuy ? signedClass(r.RoiAbs) : 'neutral'}>
                                     {isBuy ? formatPercent(r.RoiAbs) : '-'}
                                 </td>

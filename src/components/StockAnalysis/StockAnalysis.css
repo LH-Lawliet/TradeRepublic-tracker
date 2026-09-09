@@ -63,6 +63,21 @@
     }
 }
 
+.positions-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+
+    h3 {
+        margin: 0;
+    }
+
+    &.sold-section {
+        padding-top: var(--spacing-md);
+        border-top: var(--border-width) solid var(--border-color);
+    }
+}
+
 .positions-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--grid-min-col-width), 1fr));
@@ -83,11 +98,34 @@
         transform: translateY(calc(-1 * var(--gap-xs)));
     }
 
+    &.sold {
+        opacity: 0.92;
+    }
+
     .card-top {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         font-size: var(--font-size-sm);
         color: var(--text-secondary);
+    }
+
+    .card-top-right {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-sm);
+    }
+
+    .sold-badge {
+        background: var(--bg-primary);
+        border: var(--border-width) solid var(--border-color);
+        color: var(--text-secondary);
+        padding: var(--padding-badge-sm-y) var(--padding-badge-sm-x);
+        border-radius: var(--border-radius-sm);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
     .name {
@@ -211,6 +249,38 @@
         color: var(--text-secondary);
         margin: 0;
         font-style: italic;
+    }
+
+    .roi-method-control {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-sm);
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+
+        select {
+            padding: var(--padding-toggle-y) var(--padding-toggle-x);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+        }
+    }
+
+    .roi-switch {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-sm);
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+        cursor: pointer;
+        user-select: none;
+
+        input {
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
     }
 
     table {

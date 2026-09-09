@@ -51,18 +51,44 @@ export default function StockAnalysis({
                 onToggleStacked={() => data.setIsStacked(!data.isStacked)}
                 onSetChartMode={data.setChartMode}
             />
-            <DistributionChart positions={data.filteredAndSortedPositions} />
-            <YearlyRoiSection yearlyRois={data.yearlyRois} isChartLoading={data.isChartLoading} />
-            <div className="positions-grid">
-                {data.filteredAndSortedPositions.map(pos => (
-                    <PositionCard
-                        key={getPositionKey(pos)}
-                        position={pos}
-                        yearlyRois={data.yearlyRois}
-                        onSelect={onSelectPosition}
-                    />
-                ))}
-            </div>
+            <DistributionChart positions={data.openPositions} />
+            <YearlyRoiSection
+                yearlyRois={data.yearlyRois}
+                isChartLoading={data.isChartLoading}
+                roiMethod={data.roiMethod}
+                onRoiMethodChange={data.setRoiMethod}
+            />
+
+            <section className="positions-section">
+                <h3>{t('open_positions')}</h3>
+                <div className="positions-grid">
+                    {data.openPositions.map(pos => (
+                        <PositionCard
+                            key={getPositionKey(pos)}
+                            position={pos}
+                            yearlyRois={data.yearlyRois}
+                            onSelect={onSelectPosition}
+                        />
+                    ))}
+                </div>
+            </section>
+
+            {data.soldPositions.length > 0 && (
+                <section className="positions-section sold-section">
+                    <h3>{t('sold_positions')}</h3>
+                    <div className="positions-grid">
+                        {data.soldPositions.map(pos => (
+                            <PositionCard
+                                key={getPositionKey(pos)}
+                                position={pos}
+                                yearlyRois={data.yearlyRois}
+                                onSelect={onSelectPosition}
+                                sold
+                            />
+                        ))}
+                    </div>
+                </section>
+            )}
         </div>
     );
 }

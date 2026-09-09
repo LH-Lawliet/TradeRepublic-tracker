@@ -1,7 +1,13 @@
 import type { Position, ChartPoint } from './types';
 
-// Public CORS proxy required for browser-based external API fetches
-const CORS_PROXY = "https://corsproxy.io/?";
+/**
+ * Same-origin proxy served by the local Bun process (see src/index.ts).
+ * Avoids third-party CORS proxies / API keys while keeping market fetches
+ * on the user's machine.
+ */
+function proxiedFetch(url: string): Promise<Response> {
+    return fetch(`/api/proxy?url=${encodeURIComponent(url)}`);
+}
 
 export interface MarketDataOptions {
     useExternalMarketData?: boolean;
@@ -52,6 +58,12 @@ export async function fetchLivePrices(
     const updated = await Promise.all(positions.map(async (pos) => {
         const updatedPos = { ...pos };
 
+        // Keep last trade/sell price for closed positions
+        if (updatedPos.Quantity <= 0.000001) {
+            updatedPos.TotalValue = Math.round(updatedPos.PendingCash * 100) / 100;
+            return updatedPos;
+        }
+
         if (updatedPos.Symbol === "-") return updatedPos;
 
         // 1. Return cached price if valid
@@ -69,9 +81,8 @@ export async function fetchLivePrices(
                 const json = await res.json() as { data: { amount: string } };
                 updatedPos.Price = parseFloat(json.data.amount);
             } else {
-                // Fetching via Proxy to bypass CORS for Tradegate
-                const targetUrl = encodeURIComponent(`https://www.tradegate.de/orderbuch.php?isin=${updatedPos.Symbol}`);
-                const res = await fetch(`${CORS_PROXY}${targetUrl}`);
+                // Local Bun proxy bypasses CORS for Tradegate
+                const res = await proxiedFetch(`https://www.tradegate.de/orderbuch.php?isin=${updatedPos.Symbol}`);
                 const html = await res.text();
 
                 const match = html.match(/id="last">([\d\s.,]+)<\//);
@@ -106,8 +117,7 @@ async function getTradegateTicker(isin: string): Promise<string | null> {
     }
 
     try {
-        const tgUrl = encodeURIComponent(`https://www.tradegate.de/orderbuch.php?isin=${isin}`);
-        const tgRes = await fetch(`${CORS_PROXY}${tgUrl}`);
+        const tgRes = await proxiedFetch(`https://www.tradegate.de/orderbuch.php?isin=${isin}`);
         const html = await tgRes.text();
 
         const isinRegex = new RegExp(`<td[^>]*>([^<]+)</td>\\s*<td[^>]*>${isin}</td>`, 'i');
@@ -192,11 +202,9 @@ async function fetchYahooChartUncached(
             : [...GERMAN_EXCHANGES.map(ext => `${baseTicker}${ext}`), baseTicker];
 
         for (const ticker of candidateTickers) {
-            const targetUrl = encodeURIComponent(
+            const res = await proxiedFetch(
                 `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&${timeParams}`
             );
-
-            const res = await fetch(`${CORS_PROXY}${targetUrl}`);
             const json = await res.json() as any;
             const result = json?.chart?.result?.[0];
 

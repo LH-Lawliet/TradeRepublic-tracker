@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
-import type { Position, Transaction, PortfolioChartPoint, YearlyRoiData } from '../../logic/types';
+import type { Position, Transaction, PortfolioChartPoint, YearlyRoiData, RoiMethod } from '../../logic/types';
 import { buildPortfolioHistory } from '../../logic/portfolio';
 import { buildSymbolMaps } from '../../logic/chartData';
+import { isOpenPosition, isSoldPosition } from '../../logic/finance';
 
 export function useStockAnalysisData(
     positions: Position[],
@@ -13,8 +14,13 @@ export function useStockAnalysisData(
     const [chartMode, setChartMode] = useState<'ABSOLUTE' | 'RELATIVE'>('ABSOLUTE');
     const [isMerged, setIsMerged] = useState<boolean>(true);
     const [isStacked, setIsStacked] = useState<boolean>(false);
+    const [roiMethod, setRoiMethod] = useState<RoiMethod>('intrayear');
     const [chartData, setChartData] = useState<PortfolioChartPoint[]>([]);
-    const [yearlyRois, setYearlyRois] = useState<YearlyRoiData[]>([]);
+    const [yearlyRoisByMethod, setYearlyRoisByMethod] = useState<Record<RoiMethod, YearlyRoiData[]>>({
+        intrayear: [],
+        year_start: [],
+        xirr: [],
+    });
     const [xirr, setXirr] = useState<number | null>(null);
     const [cashBalance, setCashBalance] = useState<number | null>(null);
     const [isChartLoading, setIsChartLoading] = useState(false);
@@ -24,33 +30,50 @@ export function useStockAnalysisData(
         [positions],
     );
 
-    const filteredAndSortedPositions = useMemo(() => {
-        const result = filter === 'ALL' ? positions : positions.filter(p => p.Account === filter);
+    const filteredPositions = useMemo(() => {
+        return filter === 'ALL' ? positions : positions.filter(p => p.Account === filter);
+    }, [positions, filter]);
+
+    const openPositions = useMemo(() => {
+        const result = filteredPositions.filter(isOpenPosition);
         return [...result].sort((a, b) =>
             sortOrder === 'desc' ? b.TotalValue - a.TotalValue : a.TotalValue - b.TotalValue
         );
-    }, [positions, filter, sortOrder]);
+    }, [filteredPositions, sortOrder]);
 
-    const totalValue = filteredAndSortedPositions.reduce((sum, p) => sum + p.TotalValue, 0);
-    const { activeSymbols, symbolNames } = useMemo(
-        () => buildSymbolMaps(filteredAndSortedPositions),
-        [filteredAndSortedPositions],
+    const soldPositions = useMemo(() => {
+        const result = filteredPositions.filter(isSoldPosition);
+        return [...result].sort((a, b) =>
+            (b.LastExitDate || '').localeCompare(a.LastExitDate || '')
+        );
+    }, [filteredPositions]);
+
+    const historyPositions = useMemo(
+        () => [...openPositions, ...soldPositions],
+        [openPositions, soldPositions],
     );
 
-    // Rebuild history when positions, transactions, or market-data mode change — not on chart view toggles.
+    const totalValue = openPositions.reduce((sum, p) => sum + p.TotalValue, 0);
+    const { activeSymbols, symbolNames } = useMemo(
+        () => buildSymbolMaps(openPositions),
+        [openPositions],
+    );
+
+    const yearlyRois = yearlyRoisByMethod[roiMethod];
+
     useEffect(() => {
         let isMounted = true;
         async function loadChartData() {
             setIsChartLoading(true);
             const result = await buildPortfolioHistory(
-                filteredAndSortedPositions,
+                historyPositions,
                 transactions,
                 useExternalMarketData,
                 filter,
             );
             if (isMounted) {
                 setChartData(result.history);
-                setYearlyRois(result.yearlyRois);
+                setYearlyRoisByMethod(result.yearlyRoisByMethod);
                 setXirr(result.xirr ?? null);
                 setCashBalance(result.cashBalance ?? null);
                 setIsChartLoading(false);
@@ -58,12 +81,13 @@ export function useStockAnalysisData(
         }
         loadChartData();
         return () => { isMounted = false; };
-    }, [filteredAndSortedPositions, transactions, useExternalMarketData, filter]);
+    }, [historyPositions, transactions, useExternalMarketData, filter]);
 
     return {
         filter, setFilter, sortOrder, setSortOrder,
         chartMode, setChartMode, isMerged, setIsMerged, isStacked, setIsStacked,
+        roiMethod, setRoiMethod,
         chartData, yearlyRois, xirr, cashBalance, isChartLoading,
-        categories, filteredAndSortedPositions, totalValue, activeSymbols, symbolNames,
+        categories, openPositions, soldPositions, totalValue, activeSymbols, symbolNames,
     };
 }

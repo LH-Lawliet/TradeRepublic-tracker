@@ -6,9 +6,10 @@ interface Props {
     position: Position;
     yearlyRois: YearlyRoiData[];
     onSelect: (pos: Position) => void;
+    sold?: boolean;
 }
 
-export default function PositionCard({ position, yearlyRois, onSelect }: Props) {
+export default function PositionCard({ position, yearlyRois, onSelect, sold = false }: Props) {
     // Extract up to 5 chronological years for this specific asset
     const assetYearlyRois = yearlyRois
         .filter(yr => yr.assetRois[position.Symbol] !== undefined)
@@ -22,18 +23,35 @@ export default function PositionCard({ position, yearlyRois, onSelect }: Props) 
 
     return (
         <div
-            className="position-card"
+            className={`position-card${sold ? ' sold' : ''}`}
             onClick={() => onSelect(position)}
         >
             <div className="card-top">
                 <span className="symbol">{position.Symbol}</span>
-                <span className="account">{position.Account}</span>
+                <div className="card-top-right">
+                    {sold && <span className="sold-badge">{t('sold_badge')}</span>}
+                    <span className="account">{position.Account}</span>
+                </div>
             </div>
             <h3 className="name">{position.Name}</h3>
             <div className="card-metrics">
-                <span>{t('quantity')}: {position.Quantity}</span>
-                <span>{t('price')}: {formatEuro(position.Price)}</span>
-                <span className="total">{formatEuro(position.TotalValue)}</span>
+                {sold ? (
+                    <>
+                        {position.FirstEntryDate && (
+                            <span>{t('first_entry')}: {position.FirstEntryDate}</span>
+                        )}
+                        {position.LastExitDate && (
+                            <span>{t('last_exit')}: {position.LastExitDate}</span>
+                        )}
+                        <span>{t('price')}: {formatEuro(position.Price)}</span>
+                    </>
+                ) : (
+                    <>
+                        <span>{t('quantity')}: {position.Quantity}</span>
+                        <span>{t('price')}: {formatEuro(position.Price)}</span>
+                        <span className="total">{formatEuro(position.TotalValue)}</span>
+                    </>
+                )}
             </div>
 
             {assetYearlyRois.length > 0 && (
